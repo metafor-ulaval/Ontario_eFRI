@@ -266,14 +266,17 @@ run_efri_pipeline <- function(p) {
   # 🟢 Build attribute table 🟢
   write_progress(5, n_steps, "Build attribute table of segmented polygons")
 
-  eFRI_attribute_table(segmentation = segmentation,
-                       metrics = metrics,
-                       summary_metrics = unique(c(p$summary_metrics, "z_p95", "z_above2", "slope", "sagawi")),
-                       landcover = landcover,
-                       forest_fire = forest_fire_1985_2022,
-                       forest_harvest = forest_harvest_1985_2022,
-                       forest_age = forest_age_2022,
-                       raster_year = 2022) -> segmentation_data
+  summary_metrics <- unique(c(p$summary_metrics, "z_p95", "z_above2", "slope", "sagawi"))
+
+  segmentation %>%
+    mutate_metrics(metrics[[unique(c(summary_metrics, imputation_metrics))]], fun = "median") %>%
+    eFRI_attribute_table(summary_metrics = summary_metrics,
+                         summary_metrics_fun = "median",
+                         landcover = landcover,
+                         forest_fire = forest_fire_1985_2022,
+                         forest_harvest = forest_harvest_1985_2022,
+                         forest_age = forest_age_2022,
+                         raster_year = 2022) -> segmentation_data
 
   segmentation_data %>%
     dplyr::select(-id_seg, -id) %>%
@@ -282,6 +285,7 @@ run_efri_pipeline <- function(p) {
            MOISTURE = SAGAWI) -> segmentation_data
 
   segmentation_data %>%
+    dplyr::select(-ends_with("_median")) %>% # Removed from the written layer only, segmentation_data keeps them for the imputation
     st_write(dsn = paste0(segmentation_wd, "/data.gpkg"),
              layer = "segmentation_data",
              quiet = TRUE)
@@ -289,19 +293,27 @@ run_efri_pipeline <- function(p) {
   # 🟢 Imputation 🟢
   write_progress(6, n_steps, "Perform imputation")
 
+  imputation_metrics_all <- unique(c("z_p95", "z_above2", imputation_metrics))
+
+  fri_polygons %>%
+    mutate_metrics(metrics[[imputation_metrics_all]], fun = "median") %>%
+    eFRI_build_imputation_reference(metrics = imputation_metrics_all,
+                                    metrics_fun = "median",
+                                    landcover = landcover,
+                                    forest_fire = forest_fire_1985_2022,
+                                    forest_harvest = forest_harvest_1985_2022,
+                                    ctg = ctg,
+                                    lidar_year_column = "Fl_Cr_Y",
+                                    forest_year_column = "YRUPD",
+                                    forest_composition_column = "SPCOMP",
+                                    forest_type_column = "POLYTYPE") -> imputation_reference
+
   eFRI_imputation(segmentation = segmentation_data,
-                  forest_polygon = fri_polygons,
-                  metrics = metrics,
-                  landcover = landcover,
-                  forest_fire = forest_fire_1985_2022,
-                  forest_harvest = forest_harvest_1985_2022,
-                  ctg = ctg,
-                  lidar_year_column = "Fl_Cr_Y",
-                  forest_year_column = "YRUPD",
-                  forest_composition_column = "SPCOMP",
-                  forest_type_column = "POLYTYPE",
+                  reference = imputation_reference,
                   target_variables = imputation_results$target_var,
-                  knn_variables = imputation_results$knn_vars) -> segmentation_data_imputed
+                  knn_variables = imputation_results$knn_vars,
+                  knn_variables_fun = "median") %>%
+    dplyr::select(-ends_with("_median")) -> segmentation_data_imputed
 
   # 🟢 Write outputs and metadata 🟢
   write_progress(7, n_steps, "Write outputs")

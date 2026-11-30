@@ -535,56 +535,16 @@ In this section and the [next one](#attribute-table-results), the "SPL only" seg
 #| echo: false
 #| message: false
 #| warning: false
-#| fig-cap: !expr paste0("Normal distributions of the number of polygons in ", n_subset_areas, " random subset areas of 5x5 km for the smoothed automated stand delineations and the photo-interpreted forest inventory polygons. Ticks show the number of polygons of each subset area and dashed lines the selected subset area.")
-polygon_layers <- c(n_segmentation = "Smoothed automated stand delineations",
-                    n_forest = "Photo-interpreted forest inventory polygons")
-
+#| fig-cap: !expr paste0("Difference in number of polygons (smoothed automated stand delineations minus photo-interpreted forest inventory polygons) in ", n_subset_areas, " random subset areas of 5x5 km.")
 subset_areas_counts %>%
-  pivot_longer(c(n_segmentation, n_forest), names_to = "layer", values_to = "n") %>%
   mutate(Forest = factor(Forest, levels = forests),
-         layer = factor(polygon_layers[layer], levels = polygon_layers)) -> subset_areas_counts_long
-
-# Normal curves from the mean and standard deviation of each forest and layer
-subset_areas_counts_long %>%
-  group_by(Forest, layer) %>%
-  summarise(mean = mean(n), sd = sd(n), .groups = "drop") %>%
-  group_by(Forest) %>%
-  mutate(from = max(0, min(mean - 4 * sd)), to = max(mean + 4 * sd)) %>%
-  ungroup() %>%
-  rowwise(Forest, layer) %>%
-  reframe(n = seq(from, to, length.out = 500), density = dnorm(n, mean, sd)) -> normal_curves
-
-# Number of polygons of the selected subset areas
-list(subset_area_rmf, subset_area_ovf) %>%
-  map_dfr(st_drop_geometry) %>%
-  pivot_longer(c(n_segmentation, n_forest), names_to = "layer", values_to = "n") %>%
-  mutate(Forest = factor(Forest, levels = forests),
-         layer = factor(polygon_layers[layer], levels = polygon_layers)) -> selected_counts
-
-ggplot(normal_curves, aes(x = n, y = density, color = layer)) +
-  geom_line(lwd = 1) +
-  geom_rug(data = subset_areas_counts_long, aes(x = n, color = layer), inherit.aes = FALSE, alpha = 0.6) +
-  geom_vline(data = selected_counts, aes(xintercept = n, color = layer), linetype = "dashed") +
+         difference = n_segmentation - n_forest) %>%
+  ggplot(aes(x = difference)) +
+  geom_histogram(bins = 10, fill = "grey60", color = "black") +
   facet_wrap(~Forest, scales = "free") +
-  scale_color_manual(values = c("#FFC107", "#28E2E5") %>% setNames(polygon_layers)) +
-  labs(x = "Number of polygons per 5x5 km subset area", y = "Density", color = NULL) +
-  theme_bw() +
-  theme(legend.position = "bottom")
+  labs(x = "Difference in number of polygons per 5x5 km subset area", y = "Number of subset areas") +
+  theme_bw()
 ```
-
-::: {.callout-note collapse="true"}
-## Number of polygons in each random subset area
-
-```{r}
-#| label: tbl-subset-areas-polygons
-#| echo: false
-#| message: false
-#| warning: false
-#| tbl-cap: "Number of polygons of the smoothed automated stand delineations (n_segmentation) and of the photo-interpreted forest inventory (n_forest) in each random subset area of 5x5 km (one per seed)."
-subset_areas_counts %>%
-  knitr::kable()
-```
-:::
 
 ```{r}
 #| label: fig-study-area-subset-rmf
