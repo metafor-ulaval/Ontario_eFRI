@@ -229,13 +229,1267 @@ window.Quarto = {
 <p>In this section and the <a href="#attribute-table-results">next one</a>, the “SPL only” segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the <a href="./data_and_method.html#Segmentation-generation">section 2.4 of Data and Methods</a>. For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization.</p>
 <div class="cell">
 <div class="cell-output-display">
+<div id="fig-subset-areas-polygons" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-subset-areas-polygons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="project_outputs_files/figure-html/fig-subset-areas-polygons-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-subset-areas-polygons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1. Normal distributions of the number of polygons in 100 random subset areas of 5x5 km for the smoothed automated stand delineations and the photo-interpreted forest inventory polygons. Ticks show the number of polygons of each subset area and dashed lines the selected subset area.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Number of polygons in each random subset area
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div id="tbl-subset-areas-polygons" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-subset-areas-polygons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1. Number of polygons of the smoothed automated stand delineations (n_segmentation) and of the photo-interpreted forest inventory (n_forest) in each random subset area of 5x5 km (one per seed).
+</figcaption>
+<div aria-describedby="tbl-subset-areas-polygons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Forest</th>
+<th style="text-align: right;">seed</th>
+<th style="text-align: right;">n_segmentation</th>
+<th style="text-align: right;">n_forest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">304</td>
+<td style="text-align: right;">275</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">269</td>
+<td style="text-align: right;">282</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">227</td>
+<td style="text-align: right;">215</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">221</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">358</td>
+<td style="text-align: right;">384</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">214</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">335</td>
+<td style="text-align: right;">314</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">286</td>
+<td style="text-align: right;">362</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">253</td>
+<td style="text-align: right;">383</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">410</td>
+<td style="text-align: right;">452</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">286</td>
+<td style="text-align: right;">263</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">301</td>
+<td style="text-align: right;">385</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">358</td>
+<td style="text-align: right;">379</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">323</td>
+<td style="text-align: right;">292</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">301</td>
+<td style="text-align: right;">258</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">366</td>
+<td style="text-align: right;">386</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">361</td>
+<td style="text-align: right;">481</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">246</td>
+<td style="text-align: right;">197</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">245</td>
+<td style="text-align: right;">236</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">406</td>
+<td style="text-align: right;">419</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">299</td>
+<td style="text-align: right;">328</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">351</td>
+<td style="text-align: right;">403</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">315</td>
+<td style="text-align: right;">297</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">275</td>
+<td style="text-align: right;">356</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">433</td>
+<td style="text-align: right;">470</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">357</td>
+<td style="text-align: right;">578</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">291</td>
+<td style="text-align: right;">354</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">358</td>
+<td style="text-align: right;">415</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">262</td>
+<td style="text-align: right;">390</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">363</td>
+<td style="text-align: right;">306</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">453</td>
+<td style="text-align: right;">594</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">390</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">304</td>
+<td style="text-align: right;">304</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">352</td>
+<td style="text-align: right;">607</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">328</td>
+<td style="text-align: right;">290</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">281</td>
+<td style="text-align: right;">214</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">279</td>
+<td style="text-align: right;">319</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">441</td>
+<td style="text-align: right;">557</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">398</td>
+<td style="text-align: right;">364</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">261</td>
+<td style="text-align: right;">328</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">268</td>
+<td style="text-align: right;">324</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">552</td>
+<td style="text-align: right;">533</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">255</td>
+<td style="text-align: right;">264</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">373</td>
+<td style="text-align: right;">421</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">256</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">272</td>
+<td style="text-align: right;">259</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">319</td>
+<td style="text-align: right;">274</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">409</td>
+<td style="text-align: right;">472</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">321</td>
+<td style="text-align: right;">366</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">274</td>
+<td style="text-align: right;">368</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">274</td>
+<td style="text-align: right;">432</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">284</td>
+<td style="text-align: right;">326</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">246</td>
+<td style="text-align: right;">224</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">305</td>
+<td style="text-align: right;">273</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">271</td>
+<td style="text-align: right;">377</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">354</td>
+<td style="text-align: right;">298</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">378</td>
+<td style="text-align: right;">549</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">272</td>
+<td style="text-align: right;">270</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">369</td>
+<td style="text-align: right;">389</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">265</td>
+<td style="text-align: right;">310</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">318</td>
+<td style="text-align: right;">282</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">285</td>
+<td style="text-align: right;">332</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">254</td>
+<td style="text-align: right;">257</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">363</td>
+<td style="text-align: right;">379</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">246</td>
+<td style="text-align: right;">304</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">408</td>
+<td style="text-align: right;">639</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">412</td>
+<td style="text-align: right;">558</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">283</td>
+<td style="text-align: right;">348</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">243</td>
+<td style="text-align: right;">266</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">351</td>
+<td style="text-align: right;">335</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">295</td>
+<td style="text-align: right;">301</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">343</td>
+<td style="text-align: right;">404</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">315</td>
+<td style="text-align: right;">475</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">314</td>
+<td style="text-align: right;">315</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">295</td>
+<td style="text-align: right;">508</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">257</td>
+<td style="text-align: right;">346</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">326</td>
+<td style="text-align: right;">452</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">345</td>
+<td style="text-align: right;">344</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">342</td>
+<td style="text-align: right;">513</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">269</td>
+<td style="text-align: right;">362</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">306</td>
+<td style="text-align: right;">375</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">295</td>
+<td style="text-align: right;">336</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">338</td>
+<td style="text-align: right;">550</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">291</td>
+<td style="text-align: right;">362</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">380</td>
+<td style="text-align: right;">445</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">399</td>
+<td style="text-align: right;">570</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">239</td>
+<td style="text-align: right;">258</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">305</td>
+<td style="text-align: right;">375</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">341</td>
+<td style="text-align: right;">426</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">479</td>
+<td style="text-align: right;">606</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">374</td>
+<td style="text-align: right;">473</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">306</td>
+<td style="text-align: right;">357</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">381</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">219</td>
+<td style="text-align: right;">268</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">388</td>
+<td style="text-align: right;">417</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">312</td>
+<td style="text-align: right;">395</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">317</td>
+<td style="text-align: right;">427</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">412</td>
+<td style="text-align: right;">488</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">324</td>
+<td style="text-align: right;">391</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RMF</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">269</td>
+<td style="text-align: right;">252</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">184</td>
+<td style="text-align: right;">245</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">191</td>
+<td style="text-align: right;">192</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">385</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">278</td>
+<td style="text-align: right;">205</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">154</td>
+<td style="text-align: right;">215</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">249</td>
+<td style="text-align: right;">253</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">203</td>
+<td style="text-align: right;">208</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">201</td>
+<td style="text-align: right;">236</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">126</td>
+<td style="text-align: right;">175</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">212</td>
+<td style="text-align: right;">98</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">233</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">162</td>
+<td style="text-align: right;">163</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">223</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">139</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">232</td>
+<td style="text-align: right;">219</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">333</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">220</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">219</td>
+<td style="text-align: right;">205</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">208</td>
+<td style="text-align: right;">82</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">217</td>
+<td style="text-align: right;">205</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">279</td>
+<td style="text-align: right;">274</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">159</td>
+<td style="text-align: right;">259</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">254</td>
+<td style="text-align: right;">141</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">219</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">170</td>
+<td style="text-align: right;">273</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">212</td>
+<td style="text-align: right;">304</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">213</td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">184</td>
+<td style="text-align: right;">243</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">189</td>
+<td style="text-align: right;">207</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">322</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">175</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">212</td>
+<td style="text-align: right;">231</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">176</td>
+<td style="text-align: right;">230</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">242</td>
+<td style="text-align: right;">239</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">214</td>
+<td style="text-align: right;">217</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">218</td>
+<td style="text-align: right;">475</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">202</td>
+<td style="text-align: right;">266</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">189</td>
+<td style="text-align: right;">294</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: right;">210</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">205</td>
+<td style="text-align: right;">39</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">226</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">167</td>
+<td style="text-align: right;">210</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">293</td>
+<td style="text-align: right;">260</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">220</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">170</td>
+<td style="text-align: right;">228</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">229</td>
+<td style="text-align: right;">293</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">163</td>
+<td style="text-align: right;">270</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">308</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">166</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">189</td>
+<td style="text-align: right;">292</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">247</td>
+<td style="text-align: right;">201</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">197</td>
+<td style="text-align: right;">229</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">184</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">189</td>
+<td style="text-align: right;">36</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">172</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">186</td>
+<td style="text-align: right;">209</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">231</td>
+<td style="text-align: right;">241</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">176</td>
+<td style="text-align: right;">225</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">243</td>
+<td style="text-align: right;">179</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">225</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">243</td>
+<td style="text-align: right;">121</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">176</td>
+<td style="text-align: right;">253</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">183</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">224</td>
+<td style="text-align: right;">275</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">198</td>
+<td style="text-align: right;">283</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">212</td>
+<td style="text-align: right;">243</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">258</td>
+<td style="text-align: right;">397</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">215</td>
+<td style="text-align: right;">534</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">383</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">210</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">210</td>
+<td style="text-align: right;">280</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">198</td>
+<td style="text-align: right;">236</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">218</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">191</td>
+<td style="text-align: right;">251</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">233</td>
+<td style="text-align: right;">38</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">203</td>
+<td style="text-align: right;">240</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">203</td>
+<td style="text-align: right;">297</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">257</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">125</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">184</td>
+<td style="text-align: right;">227</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">503</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">164</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">210</td>
+<td style="text-align: right;">307</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">202</td>
+<td style="text-align: right;">191</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">144</td>
+<td style="text-align: right;">280</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">147</td>
+<td style="text-align: right;">186</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">189</td>
+<td style="text-align: right;">199</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">213</td>
+<td style="text-align: right;">247</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">217</td>
+<td style="text-align: right;">194</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">231</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">166</td>
+<td style="text-align: right;">280</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">268</td>
+<td style="text-align: right;">131</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">244</td>
+<td style="text-align: right;">443</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">229</td>
+<td style="text-align: right;">159</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">186</td>
+<td style="text-align: right;">257</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">213</td>
+<td style="text-align: right;">427</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">238</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OVF</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">448</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
 <div id="fig-study-area-subset-rmf" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-study-area-subset-rmf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="project_outputs_files/figure-html/fig-study-area-subset-rmf-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-study-area-subset-rmf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1. Restricted area of 5x5 km in Romeo Malette Forest.
+Figure&nbsp;2. Restricted area of 5x5 km in Romeo Malette Forest (seed 33).
 </figcaption>
 </figure>
 </div>
@@ -249,7 +1503,7 @@ Figure&nbsp;1. Restricted area of 5x5 km in Romeo Malette Forest.
 <img src="project_outputs_files/figure-html/fig-study-area-subset-ovf-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-study-area-subset-ovf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2. Restricted area of 5x5 km in Ottawa Valley Forest.
+Figure&nbsp;3. Restricted area of 5x5 km in Ottawa Valley Forest (seed 2).
 </figcaption>
 </figure>
 </div>
@@ -262,7 +1516,7 @@ Figure&nbsp;2. Restricted area of 5x5 km in Ottawa Valley Forest.
 <div id="tbl-processing-time" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-processing-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1. Processing time (minutes) of each step of the workflow by forest and segmentation model.
+Table&nbsp;2. Processing time (minutes) of each step of the workflow by forest and segmentation model.
 </figcaption>
 <div aria-describedby="tbl-processing-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -377,7 +1631,7 @@ Table&nbsp;1. Processing time (minutes) of each step of the workflow by forest a
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-fri-rmf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3. Photo-interpreted forest inventory polygons (left) and smoothed automated stand delineations (right) for the Forest Management Unit of Romeo Malette Forest.
+Figure&nbsp;4. Photo-interpreted forest inventory polygons (left) and smoothed automated stand delineations (right) for the Forest Management Unit of Romeo Malette Forest.
 </figcaption>
 </figure>
 </div>
@@ -401,7 +1655,7 @@ Figure&nbsp;3. Photo-interpreted forest inventory polygons (left) and smoothed a
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-fri-ovf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4. Photo-interpreted forest inventory polygons (left) and smoothed automated stand delineations (right) for the Forest Management Unit of Ottawa Valley Forest.
+Figure&nbsp;5. Photo-interpreted forest inventory polygons (left) and smoothed automated stand delineations (right) for the Forest Management Unit of Ottawa Valley Forest.
 </figcaption>
 </figure>
 </div>
@@ -420,7 +1674,7 @@ ShapeIndex = \frac{\text{Perimeter}}{\sqrt{\pi \times \text{Area}}}
 <img src="project_outputs_files/figure-html/fig-density-area-rmf-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-density-area-rmf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5. Polygon area (ha) density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Romeo Malette Forest.
+Figure&nbsp;6. Polygon area (ha) density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Romeo Malette Forest.
 </figcaption>
 </figure>
 </div>
@@ -434,7 +1688,7 @@ Figure&nbsp;5. Polygon area (ha) density of photo-interpreted forest inventory p
 <img src="project_outputs_files/figure-html/fig-density-shape-rmf-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-density-shape-rmf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6. Polygon shape index density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Romeo Malette Forest.
+Figure&nbsp;7. Polygon shape index density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Romeo Malette Forest.
 </figcaption>
 </figure>
 </div>
@@ -448,7 +1702,7 @@ Figure&nbsp;6. Polygon shape index density of photo-interpreted forest inventory
 <img src="project_outputs_files/figure-html/fig-density-area-ovf-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-density-area-ovf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7. Polygon area (ha) density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Ottawa Valley Forest.
+Figure&nbsp;8. Polygon area (ha) density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Ottawa Valley Forest.
 </figcaption>
 </figure>
 </div>
@@ -462,7 +1716,7 @@ Figure&nbsp;7. Polygon area (ha) density of photo-interpreted forest inventory p
 <img src="project_outputs_files/figure-html/fig-density-shape-ovf-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-density-shape-ovf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8. Polygon shape index density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Ottawa Valley Forest.
+Figure&nbsp;9. Polygon shape index density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Ottawa Valley Forest.
 </figcaption>
 </figure>
 </div>
@@ -498,7 +1752,7 @@ Figure&nbsp;8. Polygon shape index density of photo-interpreted forest inventory
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-smoothing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9. Automated stand delineations before (left) and after (right) smoothing.
+Figure&nbsp;10. Automated stand delineations before (left) and after (right) smoothing.
 </figcaption>
 </figure>
 </div>
@@ -511,7 +1765,7 @@ Figure&nbsp;9. Automated stand delineations before (left) and after (right) smoo
 <img src="project_outputs_files/figure-html/fig-segmentation-masks-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-masks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10. Mask used where segmentation is not performed.
+Figure&nbsp;11. Mask used where segmentation is not performed.
 </figcaption>
 </figure>
 </div>
@@ -526,7 +1780,7 @@ Figure&nbsp;10. Mask used where segmentation is not performed.
 <img src="project_outputs_files/figure-html/fig-segmentation-masks-applied-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-masks-applied-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11. Resulting polygon after the masks applications.
+Figure&nbsp;12. Resulting polygon after the masks applications.
 </figcaption>
 </figure>
 </div>
@@ -547,7 +1801,7 @@ Figure&nbsp;11. Resulting polygon after the masks applications.
 <img src="project_outputs_files/figure-html/fig-eFRI-attibut-forest-age-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibut-forest-age-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;12. Forest age
+Figure&nbsp;13. Forest age
 </figcaption>
 </figure>
 </div>
@@ -561,7 +1815,7 @@ Figure&nbsp;12. Forest age
 <img src="project_outputs_files/figure-html/fig-eFRI-attibut-last-disturbance-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibut-last-disturbance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;13. Year of last disturbance
+Figure&nbsp;14. Year of last disturbance
 </figcaption>
 </figure>
 </div>
@@ -575,7 +1829,7 @@ Figure&nbsp;13. Year of last disturbance
 <img src="project_outputs_files/figure-html/fig-eFRI-attibut-vmerch-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibut-vmerch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;14. Merchantable volume per hectare
+Figure&nbsp;15. Merchantable volume per hectare
 </figcaption>
 </figure>
 </div>
@@ -589,7 +1843,7 @@ Figure&nbsp;14. Merchantable volume per hectare
 <img src="project_outputs_files/figure-html/fig-eFRI-attibut-qmbdh-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibut-qmbdh-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;15. Quadratic mean diameter at breast height
+Figure&nbsp;16. Quadratic mean diameter at breast height
 </figcaption>
 </figure>
 </div>
@@ -603,7 +1857,7 @@ Figure&nbsp;15. Quadratic mean diameter at breast height
 <img src="project_outputs_files/figure-html/fig-eFRI-attibut-height-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibut-height-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;16. Height of forest stand based on median z_p95
+Figure&nbsp;17. Height of forest stand based on median z_p95
 </figcaption>
 </figure>
 </div>
@@ -617,7 +1871,7 @@ Figure&nbsp;16. Height of forest stand based on median z_p95
 <img src="project_outputs_files/figure-html/fig-eFRI-attibut-slope-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibut-slope-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;17. Median slope
+Figure&nbsp;18. Median slope
 </figcaption>
 </figure>
 </div>
@@ -631,7 +1885,7 @@ Figure&nbsp;17. Median slope
 <img src="project_outputs_files/figure-html/fig-eFRI-attibut-moisture-1.png" class="img-fluid figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibut-moisture-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;18. Soil moisture based on SAGA wetness index
+Figure&nbsp;19. Soil moisture based on SAGA wetness index
 </figcaption>
 </figure>
 </div>
@@ -644,7 +1898,7 @@ Figure&nbsp;18. Soil moisture based on SAGA wetness index
 <div id="tbl-imputation-results" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-imputation-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2. Imputation combinations and their accuracy for the three imputed variables in Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF).
+Table&nbsp;3. Imputation combinations and their accuracy for the three imputed variables in Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF).
 </figcaption>
 <div aria-describedby="tbl-imputation-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -728,7 +1982,7 @@ Table&nbsp;2. Imputation combinations and their accuracy for the three imputed v
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-imputation-rmf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;19. Three functional group class of photo-interpreted forest inventory polygons (left) and of automated stand delineations (right) in Romeo Malette Forest.
+Figure&nbsp;20. Three functional group class of photo-interpreted forest inventory polygons (left) and of automated stand delineations (right) in Romeo Malette Forest.
 </figcaption>
 </figure>
 </div>
@@ -751,7 +2005,7 @@ Figure&nbsp;19. Three functional group class of photo-interpreted forest invento
 </div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-imputation-ovf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;20. Three functional group class of photo-interpreted forest inventory polygons (left) and of automated stand delineations (right) in Ottawa Valley Forest.
+Figure&nbsp;21. Three functional group class of photo-interpreted forest inventory polygons (left) and of automated stand delineations (right) in Ottawa Valley Forest.
 </figcaption>
 </figure>
 </div>
@@ -777,13 +2031,13 @@ Figure&nbsp;20. Three functional group class of photo-interpreted forest invento
 <img src="project_outputs_files/figure-html/fig-visualisation-s1-1.png" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-visualisation-s1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;21. Example validation area showing the photo-interpreted forest inventory map and retained automated stand delineations overlaid on the reference forest-attribute layers used in the performance assessment.
+Figure&nbsp;22. Example validation area showing the photo-interpreted forest inventory map and retained automated stand delineations overlaid on the reference forest-attribute layers used in the performance assessment.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p><a href="#fig-visualisation-s1" class="quarto-xref">Figure&nbsp;21</a> shows a closed-canopy area where structural transitions are mostly gradual. The delineations based on SPL metrics (“SPL only” and “SPL + S2 red edge”) closely follow the patch of tall, high-volume forest in the north-east and separate it from the lower and less stocked stands in the south. The photo-interpreted polygons and the “S2 only” delineation capture the same general pattern, but several of their boundaries cross gradients of canopy height and merchantable volume rather than following them. Stem density shows little contrast in this area (approximately 1500 to 1900 stems/ha), so none of the delineations is strongly structured by this attribute.</p>
+<p><a href="#fig-visualisation-s1" class="quarto-xref">Figure&nbsp;22</a> shows a closed-canopy area where structural transitions are mostly gradual. The delineations based on SPL metrics (“SPL only” and “SPL + S2 red edge”) closely follow the patch of tall, high-volume forest in the north-east and separate it from the lower and less stocked stands in the south. The photo-interpreted polygons and the “S2 only” delineation capture the same general pattern, but several of their boundaries cross gradients of canopy height and merchantable volume rather than following them. Stem density shows little contrast in this area (approximately 1500 to 1900 stems/ha), so none of the delineations is strongly structured by this attribute.</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>
@@ -798,13 +2052,13 @@ Figure&nbsp;21. Example validation area showing the photo-interpreted forest inv
 <img src="project_outputs_files/figure-html/fig-visualisation-s7-1.png" class="img-fluid figure-img" width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-visualisation-s7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;22. Example validation area showing the photo-interpreted forest inventory map and retained automated stand delineations overlaid on the reference forest-attribute layers used in the performance assessment.
+Figure&nbsp;23. Example validation area showing the photo-interpreted forest inventory map and retained automated stand delineations overlaid on the reference forest-attribute layers used in the performance assessment.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p><a href="#fig-visualisation-s7" class="quarto-xref">Figure&nbsp;22</a> shows a contrasted landscape where open, low vegetation areas alternate with tall, dense stands. In this situation, the main transitions are captured by all delineations, including the photo-interpreted map. The delineations based on SPL metrics further subdivide the forested areas according to differences in canopy height and merchantable volume, for example by isolating the high-volume stand on the west side from the lower stands surrounding it. The “S2 only” delineation mainly follows the spectral contrast between open and forested areas and tends to group stands that differ in structure into larger polygons.</p>
+<p><a href="#fig-visualisation-s7" class="quarto-xref">Figure&nbsp;23</a> shows a contrasted landscape where open, low vegetation areas alternate with tall, dense stands. In this situation, the main transitions are captured by all delineations, including the photo-interpreted map. The delineations based on SPL metrics further subdivide the forested areas according to differences in canopy height and merchantable volume, for example by isolating the high-volume stand on the west side from the lower stands surrounding it. The “S2 only” delineation mainly follows the spectral contrast between open and forested areas and tends to group stands that differ in structure into larger polygons.</p>
 </section>
 <section id="partitioning-forest-attribute-variability" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="partitioning-forest-attribute-variability"><strong>3.2</strong> Partitioning of forest-attribute variability</h2>
@@ -817,13 +2071,13 @@ Figure&nbsp;22. Example validation area showing the photo-interpreted forest inv
 <img src="project_outputs_files/figure-html/fig-pve-1.png" class="img-fluid figure-img" width="940">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;23. Performance of automated stand delineations in partitioning forest-attribute variability relative to the photo-interpreted forest inventory map. Cell values are differences in proportion of variance explained (PVE), expressed in percentage points. Positive values indicate greater PVE than the photo-interpreted inventory map. Canopy height corresponds to the 90th percentile of normalized ULS return heights; QMDBH denotes quadratic mean diameter.
+Figure&nbsp;24. Performance of automated stand delineations in partitioning forest-attribute variability relative to the photo-interpreted forest inventory map. Cell values are differences in proportion of variance explained (PVE), expressed in percentage points. Positive values indicate greater PVE than the photo-interpreted inventory map. Canopy height corresponds to the 90th percentile of normalized ULS return heights; QMDBH denotes quadratic mean diameter.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>As shown in <a href="#fig-pve" class="quarto-xref">Figure&nbsp;23</a>, the two delineations based on SPL metrics explained more of the variability of the reference forest attributes than the photo-interpreted map in nearly all cases. Gains were larger in OVF, ranging from +3.5 to +9.2 percentage points, with the largest improvements for canopy height and QMDBH. In RMF, the “SPL only” delineation provided consistent gains (+2.3 to +6.8 percentage points), while the “SPL + S2 red edge” delineation performed similarly to the photo-interpreted map (-2.2 to +1.2 percentage points). In contrast, the “S2 only” delineation systematically explained less variability than the photo-interpreted map, with losses of 9.6 to 26.8 percentage points. Spectral information alone is therefore not sufficient to partition forest structure, whereas structural information from SPL is the main driver of the gains observed.</p>
+<p>As shown in <a href="#fig-pve" class="quarto-xref">Figure&nbsp;24</a>, the two delineations based on SPL metrics explained more of the variability of the reference forest attributes than the photo-interpreted map in nearly all cases. Gains were larger in OVF, ranging from +3.5 to +9.2 percentage points, with the largest improvements for canopy height and QMDBH. In RMF, the “SPL only” delineation provided consistent gains (+2.3 to +6.8 percentage points), while the “SPL + S2 red edge” delineation performed similarly to the photo-interpreted map (-2.2 to +1.2 percentage points). In contrast, the “S2 only” delineation systematically explained less variability than the photo-interpreted map, with losses of 9.6 to 26.8 percentage points. Spectral information alone is therefore not sufficient to partition forest structure, whereas structural information from SPL is the main driver of the gains observed.</p>
 </section>
 <section id="internal-polygon-homogeneity" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="internal-polygon-homogeneity"><strong>3.3</strong> Internal polygon homogeneity</h2>
@@ -836,13 +2090,13 @@ Figure&nbsp;23. Performance of automated stand delineations in partitioning fore
 <img src="project_outputs_files/figure-html/fig-ih-1.png" class="img-fluid figure-img" width="940">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ih-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;24. Performance of automated stand delineations in improving internal polygon homogeneity relative to the photo-interpreted forest inventory map. Cell values represent the relative change in area-weighted within-polygon standard deviation (wSD), expressed as percentages relative to the photo-interpreted inventory map. Positive values indicate lower within-polygon variability than the photo-interpreted inventory map. Canopy height corresponds to the 90th percentile of normalized ULS return heights; QMDBH denotes quadratic mean diameter.
+Figure&nbsp;25. Performance of automated stand delineations in improving internal polygon homogeneity relative to the photo-interpreted forest inventory map. Cell values represent the relative change in area-weighted within-polygon standard deviation (wSD), expressed as percentages relative to the photo-interpreted inventory map. Positive values indicate lower within-polygon variability than the photo-interpreted inventory map. Canopy height corresponds to the 90th percentile of normalized ULS return heights; QMDBH denotes quadratic mean diameter.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The results for internal homogeneity (<a href="#fig-ih" class="quarto-xref">Figure&nbsp;24</a>) closely mirror those obtained for PVE. In OVF, both delineations based on SPL metrics produced polygons that were more homogeneous than the photo-interpreted ones for all attributes, with reductions of wSD between 4.6 % and 8.6 %. In RMF, the “SPL only” delineation also improved homogeneity for all attributes (+3.0 % to +8.6 %), the largest gain being for merchantable volume, while the “SPL + S2 red edge” delineation remained close to the photo-interpreted map (-1.4 % to +1.8 %). The “S2 only” delineation produced markedly more variable polygons in both Forest Management Units (-11.3 % to -27.4 %).</p>
+<p>The results for internal homogeneity (<a href="#fig-ih" class="quarto-xref">Figure&nbsp;25</a>) closely mirror those obtained for PVE. In OVF, both delineations based on SPL metrics produced polygons that were more homogeneous than the photo-interpreted ones for all attributes, with reductions of wSD between 4.6 % and 8.6 %. In RMF, the “SPL only” delineation also improved homogeneity for all attributes (+3.0 % to +8.6 %), the largest gain being for merchantable volume, while the “SPL + S2 red edge” delineation remained close to the photo-interpreted map (-1.4 % to +1.8 %). The “S2 only” delineation produced markedly more variable polygons in both Forest Management Units (-11.3 % to -27.4 %).</p>
 </section>
 <section id="correspondence-structural-transition" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="correspondence-structural-transition"><strong>3.4</strong> Correspondence of stand boundaries with structural transitions</h2>
@@ -855,13 +2109,13 @@ Figure&nbsp;24. Performance of automated stand delineations in improving interna
 <img src="project_outputs_files/figure-html/fig-smw-1.png" class="img-fluid figure-img" width="940">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-smw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;25. Performance of automated stand delineations in improving correspondence of stand boundaries with structural transitions relative to the photo-interpreted forest inventory map. Cell values represent the relative change in correspondence between a stands boundary and a detected structural structure, expressed as percentages relative to the photo-interpreted inventory map. Positive values indicate higher correspondence. Canopy height corresponds to the 90th percentile of normalized ULS return heights; QMDBH denotes quadratic mean diameter.
+Figure&nbsp;26. Performance of automated stand delineations in improving correspondence of stand boundaries with structural transitions relative to the photo-interpreted forest inventory map. Cell values represent the relative change in correspondence between a stands boundary and a detected structural structure, expressed as percentages relative to the photo-interpreted inventory map. Positive values indicate higher correspondence. Canopy height corresponds to the 90th percentile of normalized ULS return heights; QMDBH denotes quadratic mean diameter.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The correspondence between stand boundaries and structural transitions (<a href="#fig-smw" class="quarto-xref">Figure&nbsp;25</a>) shows the largest differences between Forest Management Units. In OVF, the delineations based on SPL metrics strongly improved the correspondence with detected transitions, particularly for canopy height (+29.5 % and +34.1 %) and QMDBH (+27.9 % and +35.9 %). The “SPL + S2 red edge” delineation performed best for three of the four attributes. In RMF, improvements were limited: the “SPL only” delineation improved correspondence for merchantable volume (+12.8 %) but was close to the photo-interpreted map for the other attributes, and the “SPL + S2 red edge” delineation showed slightly poorer correspondence for merchantable volume (-5.9 %) and stem density (-8.6 %). The “S2 only” delineation had poorer correspondence than the photo-interpreted map in both Forest Management Units, with the largest losses in OVF (-18.6 % to -30.1 %).</p>
+<p>The correspondence between stand boundaries and structural transitions (<a href="#fig-smw" class="quarto-xref">Figure&nbsp;26</a>) shows the largest differences between Forest Management Units. In OVF, the delineations based on SPL metrics strongly improved the correspondence with detected transitions, particularly for canopy height (+29.5 % and +34.1 %) and QMDBH (+27.9 % and +35.9 %). The “SPL + S2 red edge” delineation performed best for three of the four attributes. In RMF, improvements were limited: the “SPL only” delineation improved correspondence for merchantable volume (+12.8 %) but was close to the photo-interpreted map for the other attributes, and the “SPL + S2 red edge” delineation showed slightly poorer correspondence for merchantable volume (-5.9 %) and stem density (-8.6 %). The “S2 only” delineation had poorer correspondence than the photo-interpreted map in both Forest Management Units, with the largest losses in OVF (-18.6 % to -30.1 %).</p>
 <p>Overall, the three criteria lead to consistent conclusions. Automated stand delineations based on SPL metrics performed as well as or better than the photo-interpreted forest inventory map, with clear gains in OVF and more modest gains in RMF. The “SPL only” model was the most consistent across Forest Management Units, while adding the Sentinel-2 red edge band improved boundary correspondence in OVF but not in RMF. Delineations based only on Sentinel-2 imagery performed systematically worse than the photo-interpreted map and are not recommended for structural stand delineation. Based on these results, the “SPL only” model was retained to produce the final automated stand delineations of both Forest Management Units.</p>
 </section>
 </section>
