@@ -20,12 +20,6 @@ knitr::opts_chunk$set(echo = TRUE)
 # Photo-interpreted forest inventory polygons/maps -> old forest map
 # Automated stand delineations -> efri forest map
 # softwood, hardwood and mixedwood
-
-# Questions
-# Summary metrics par défaut ou bien associés à une carac ?
-# Imputation en dernier ?
-# Montrer les données au fur et a mesure ?
-# Les calibrations peuvent-elle être dans des pages séparés ? (Imputation est toujours seulement mentionnée et non mise) ?
 ```
 
 ```{r}
@@ -171,6 +165,8 @@ for(forest_name in forests){ # ALL
   # Photo-interpreted polygons (fri)
   st_read(paste0(shp_dir, "/", forest_name, "/PolygonForest.shp"), quiet = T) %>%
     rowid_to_column("id") %>%
+    st_cast("MULTIPOLYGON") %>%
+    st_cast("POLYGON") %>%
     st_transform(epsg) -> fri_polygons
 
   # Landcover

@@ -545,7 +545,7 @@ fold_breaks <- function(limits){
   breaks[breaks >= limits[1] & breaks <= limits[2]]
 }
 
-# Fold-change labels: x2 on both sides of 1, "less times" on the left and "more times" on the right
+# Fold-change labels: x2 on both sides of 1, "times fewer" on the left and "times more" on the right
 fold_labels <- function(breaks){
   case_when(abs(breaks) < 1e-9 ~ "1",
             TRUE ~ paste0("×", format(2^abs(breaks), digits = 3, drop0trailing = TRUE, trim = TRUE)))
@@ -557,7 +557,7 @@ subset_areas_counts %>%
   ggplot(aes(x = log_ratio)) +
   geom_histogram(aes(y = after_stat(density * width)), # Proportion of the subset areas of each forest (bars of a panel sum to 1)
                  bins = 10, fill = "#2A9D8F", color = "#1B5E57", alpha = 0.85) +
-  geom_text(data = data.frame(x = c(-Inf, Inf), label = c("less times", "more times"), hjust = c(0, 1)),
+  geom_text(data = data.frame(x = c(-Inf, Inf), label = c("times fewer", "times more"), hjust = c(0, 1)),
             aes(x = x, y = -Inf, label = label, hjust = hjust),
             vjust = 3.4, size = 3.2, color = "grey30", inherit.aes = FALSE) + # Under both ends of the x-axis of each facet
   facet_wrap(~Forest, scales = "free") +
