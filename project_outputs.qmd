@@ -74,6 +74,32 @@ models <- list(spl_only = c("z_p95", "z_above2", "z_skew"),
 params <- expand.grid(forests = forests,
                       models = models,
                       stringsAsFactors = FALSE)
+
+# Random subset areas
+n_subset_areas <- 100 # Number of random subset areas (one per seed) in each forest
+subset_area_size <- 5000 # Side of the square subset areas (m)
+edge_buffer <- 500 # Inner buffer (m) of the FMU to remove the edge effect of the clipping of the polygons on the FMU boundary
+
+# Draw one random square subset area per seed, fully inside the FMU, and count the polygons of both layers in each one
+# The centers are drawn in the FMU shrunk by the edge buffer plus the half diagonal of the square,
+# so the whole square stays at least edge_buffer metres inside the FMU
+random_subset_areas <- function(fmu, segmentation, fri, forest){
+
+  fmu %>%
+    st_union() %>%
+    st_buffer(-(edge_buffer + subset_area_size / 2 * sqrt(2))) -> fmu_inner
+
+  map_dfr(seq_len(n_subset_areas),
+          function(seed){
+            set.seed(seed)
+            st_sample(fmu_inner, size = 1, exact = TRUE) %>%
+              st_as_sf() %>%
+              mutate(Forest = forest, seed = seed, .before = 1)
+          }) %>%
+    st_buffer(subset_area_size / 2, endCapStyle = "SQUARE") %>% # Axis-aligned square of subset_area_size x subset_area_size
+    mutate(n_segmentation = lengths(st_intersects(., segmentation)),
+           n_forest = lengths(st_intersects(., fri)))
+}
 ```
 
 ```{r}
@@ -87,20 +113,6 @@ param_figures_rmf <- params[1,]
 segmentation_metrics <- param_figures_rmf$models[[1]]
 
 segmentation_wd_rmf <- paste0(segmentation_dir, "/", param_figures_rmf$forest, "/", names(param_figures_rmf$models))
-
-# Best imputation combination of each target variable, for both forests
-list.files(imputation_dir, pattern = "^results_(RMF|OVF)_.*\\.csv$", full.names = T) %>%
-  map_dfr(function(x){
-    read.csv(x) %>%
-      arrange(desc(accuracy)) %>%
-      slice_max(accuracy, n = 1, with_ties = FALSE)
-  }) -> imputation_results
-
-# Accuracy (%) of the three functional group class, used in the text
-imputation_results %>%
-  filter(target_var == "FUNCTIONAL_GROUP_3") %>%
-  mutate(accuracy = round(accuracy * 100, 2)) %>%
-  {setNames(.$accuracy, .$forest)} -> accuracy_functional_group
 
 # Metrics infos
 list.files(metrics_dir(param_figures_rmf$forest), full.names = TRUE) %>%
@@ -120,15 +132,25 @@ st_read(paste0(shp_dir, "/FORMGMT/FOREST_MANAGEMENT_UNIT.shp"), quiet = T) %>%
   filter(FMU_NAME == "Romeo Malette Forest") %>% 
   st_transform(epsg_rmf) -> rmf
 
-# Areas
-rmf %>%
-  st_bbox() %>%
-  st_as_sfc() %>%
-  st_centroid() %>%
-  st_buffer(2500) %>%
-  st_bbox() %>%
-  st_as_sfc() %>%
-  st_as_sf() -> subset_area_rmf
+# Segmentation smoothed
+st_read(paste0(segmentation_wd_rmf, "/data.gpkg"),
+         layer = paste0(names(param_figures_rmf$models), "_data_imputation_smoothed"), # Already clipped on the FMU right after the segmentation
+         quiet = T) %>%
+  st_cast("POLYGON") %>%
+  st_transform(epsg_rmf) -> segmentation_smoothed_rmf
+
+# Photo-interpreted polygons
+st_read(paste0(shp_dir, "/", param_figures_rmf$forest, "/PolygonForest.shp"),
+        quiet = T) %>%
+  st_cast("POLYGON") %>%
+  rowid_to_column("id") %>%
+  st_transform(epsg_rmf) -> fri_polygons_rmf
+
+# Areas (random subset area with the smallest difference in number of polygons between both layers)
+random_subset_areas(rmf, segmentation_smoothed_rmf, fri_polygons_rmf, "RMF") -> subset_areas_rmf
+
+subset_areas_rmf %>%
+  slice_min(abs(n_segmentation - n_forest), n = 1, with_ties = FALSE) -> subset_area_rmf
 
 # Imagery (projected by get_tiles() in the CRS of the area, so all maps stay in the original CRS)
 sat_rmf <- get_tiles(x = st_bbox(rmf %>% st_buffer(5000)),
@@ -187,13 +209,7 @@ segmentation_rmf %>%
   ms_clip(subset_area_rmf) -> segmentation_rmf_clip
 
 # Segmentation smoothed
-st_read(paste0(segmentation_wd_rmf, "/data.gpkg"), 
-         layer = paste0(names(param_figures_rmf$models), "_data_imputation_smoothed"), # Already clipped on the FMU right after the segmentation
-         quiet = T) %>% 
-  st_cast("POLYGON") %>%
-  st_transform(epsg_rmf) -> segmentation_smoothed_rmf
-
-segmentation_smoothed_rmf  %>% 
+segmentation_smoothed_rmf  %>%
   st_filter(subset_area_rmf) %>% 
   ms_clip(subset_area_rmf) -> segmentation_smoothed_rmf_clip
 
@@ -210,13 +226,7 @@ segmentation_masks_smoothed_rmf  %>%
   ms_clip(subset_area_rmf) -> segmentation_masks_smoothed_rmf_clip
 
 # Photo-interpreted polygons
-st_read(paste0(shp_dir, "/", param_figures_rmf$forest, "/PolygonForest.shp"), 
-        quiet = T) %>% 
-  st_cast("POLYGON") %>% 
-  rowid_to_column("id") %>%
-  st_transform(epsg_rmf) -> fri_polygons_rmf
-
-fri_polygons_rmf %>% 
+fri_polygons_rmf %>%
   st_filter(subset_area_rmf) %>% 
   ms_clip(subset_area_rmf) -> fri_polygons_rmf_clip
 
@@ -246,15 +256,25 @@ st_read(paste0(shp_dir, "/FORMGMT/FOREST_MANAGEMENT_UNIT.shp"), quiet = T) %>%
   filter(FMU_NAME == "Ottawa Valley Forest") %>% 
   st_transform(epsg_ovf) -> ovf
 
-# Areas
-ovf %>%
-  st_bbox() %>%
-  st_as_sfc() %>%
-  st_centroid() %>%
-  st_buffer(2500) %>%
-  st_bbox() %>%
-  st_as_sfc() %>%
-  st_as_sf() -> subset_area_ovf
+# Segmentation smoothed
+st_read(paste0(segmentation_wd_ovf, "/data.gpkg"),
+         layer = paste0(names(param_figures_ovf$models), "_data_imputation_smoothed"), # Already clipped on the FMU right after the segmentation
+         quiet = T) %>%
+  st_cast("POLYGON") %>%
+  st_transform(epsg_ovf) -> segmentation_smoothed_ovf
+
+# Photo-interpreted polygons
+st_read(paste0(shp_dir, "/", param_figures_ovf$forest, "/PolygonForest.shp"),
+        quiet = T) %>%
+  st_cast("POLYGON") %>%
+  rowid_to_column("id")  %>%
+  st_transform(epsg_ovf) -> fri_polygons_ovf
+
+# Areas (random subset area with the smallest difference in number of polygons between both layers)
+random_subset_areas(ovf, segmentation_smoothed_ovf, fri_polygons_ovf, "OVF") -> subset_areas_ovf
+
+subset_areas_ovf %>%
+  slice_min(abs(n_segmentation - n_forest), n = 1, with_ties = FALSE) -> subset_area_ovf
 
 # Imagery (projected by get_tiles() in the CRS of the area, so all maps stay in the original CRS)
 sat_ovf <- get_tiles(x = st_bbox(ovf %>% st_buffer(5000)),
@@ -290,26 +310,34 @@ segmentation_ovf %>%
   ms_clip(subset_area_ovf) -> segmentation_ovf_clip
 
 # Segmentation smoothed
-st_read(paste0(segmentation_wd_ovf, "/data.gpkg"), 
-         layer = paste0(names(param_figures_ovf$models), "_data_imputation_smoothed"), # Clipped on ArcGIS
-         quiet = T) %>% 
-  st_cast("POLYGON") %>%
-  st_transform(epsg_ovf) -> segmentation_smoothed_ovf
-
-segmentation_smoothed_ovf  %>% 
+segmentation_smoothed_ovf  %>%
   st_filter(subset_area_ovf) %>% 
   ms_clip(subset_area_ovf) -> segmentation_smoothed_ovf_clip
 
 # Photo-interpreted polygons
-st_read(paste0(shp_dir, "/", param_figures_ovf$forest, "/PolygonForest.shp"), 
-        quiet = T) %>% 
-  st_cast("POLYGON") %>%
-  rowid_to_column("id")  %>% 
-  st_transform(epsg_ovf) -> fri_polygons_ovf
-
 fri_polygons_ovf %>%
   st_filter(subset_area_ovf) %>%
   ms_clip(subset_area_ovf) -> fri_polygons_ovf_clip
+
+# Both forests
+# Best imputation combination of each target variable
+list.files(imputation_dir, pattern = "^results_(RMF|OVF)_.*\\.csv$", full.names = T) %>%
+  map_dfr(function(x){
+    read.csv(x) %>%
+      arrange(desc(accuracy)) %>%
+      slice_max(accuracy, n = 1, with_ties = FALSE)
+  }) -> imputation_results
+
+# Accuracy (%) of the three functional group class, used in the text
+imputation_results %>%
+  filter(target_var == "FUNCTIONAL_GROUP_3") %>%
+  mutate(accuracy = round(accuracy * 100, 2)) %>%
+  {setNames(.$accuracy, .$forest)} -> accuracy_functional_group
+
+# Number of polygons in the random subset areas
+list(subset_areas_rmf, subset_areas_ovf) %>% # Different UTM zones, so the geometry is dropped before binding
+  map_dfr(st_drop_geometry) %>%
+  select(Forest, seed, n_segmentation, n_forest) -> subset_areas_counts
 ```
 
 ```{r}
@@ -503,12 +531,68 @@ visualisation_figure <- function(sector){
 In this section and the [next one](#attribute-table-results), the "SPL only" segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the [section 2.4 of Data and Methods](data_and_method.qmd#Segmentation-generation). For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization.
 
 ```{r}
+#| label: fig-subset-areas-polygons
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: !expr paste0("Normal distributions of the number of polygons in ", n_subset_areas, " random subset areas of 5x5 km for the smoothed automated stand delineations and the photo-interpreted forest inventory polygons. Ticks show the number of polygons of each subset area and dashed lines the selected subset area.")
+polygon_layers <- c(n_segmentation = "Smoothed automated stand delineations",
+                    n_forest = "Photo-interpreted forest inventory polygons")
+
+subset_areas_counts %>%
+  pivot_longer(c(n_segmentation, n_forest), names_to = "layer", values_to = "n") %>%
+  mutate(Forest = factor(Forest, levels = forests),
+         layer = factor(polygon_layers[layer], levels = polygon_layers)) -> subset_areas_counts_long
+
+# Normal curves from the mean and standard deviation of each forest and layer
+subset_areas_counts_long %>%
+  group_by(Forest, layer) %>%
+  summarise(mean = mean(n), sd = sd(n), .groups = "drop") %>%
+  group_by(Forest) %>%
+  mutate(from = max(0, min(mean - 4 * sd)), to = max(mean + 4 * sd)) %>%
+  ungroup() %>%
+  rowwise(Forest, layer) %>%
+  reframe(n = seq(from, to, length.out = 500), density = dnorm(n, mean, sd)) -> normal_curves
+
+# Number of polygons of the selected subset areas
+list(subset_area_rmf, subset_area_ovf) %>%
+  map_dfr(st_drop_geometry) %>%
+  pivot_longer(c(n_segmentation, n_forest), names_to = "layer", values_to = "n") %>%
+  mutate(Forest = factor(Forest, levels = forests),
+         layer = factor(polygon_layers[layer], levels = polygon_layers)) -> selected_counts
+
+ggplot(normal_curves, aes(x = n, y = density, color = layer)) +
+  geom_line(lwd = 1) +
+  geom_rug(data = subset_areas_counts_long, aes(x = n, color = layer), inherit.aes = FALSE, alpha = 0.6) +
+  geom_vline(data = selected_counts, aes(xintercept = n, color = layer), linetype = "dashed") +
+  facet_wrap(~Forest, scales = "free") +
+  scale_color_manual(values = c("#FFC107", "#28E2E5") %>% setNames(polygon_layers)) +
+  labs(x = "Number of polygons per 5x5 km subset area", y = "Density", color = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+::: {.callout-note collapse="true"}
+## Number of polygons in each random subset area
+
+```{r}
+#| label: tbl-subset-areas-polygons
+#| echo: false
+#| message: false
+#| warning: false
+#| tbl-cap: "Number of polygons of the smoothed automated stand delineations (n_segmentation) and of the photo-interpreted forest inventory (n_forest) in each random subset area of 5x5 km (one per seed)."
+subset_areas_counts %>%
+  knitr::kable()
+```
+:::
+
+```{r}
 #| label: fig-study-area-subset-rmf
 #| echo: false
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Restricted area of 5x5 km in Romeo Malette Forest."
+#| fig-cap: !expr paste0("Restricted area of 5x5 km in Romeo Malette Forest (seed ", subset_area_rmf$seed, ").")
 ggplot() +
   geom_spatraster_rgb(data = sat_rmf*1.5) +
   geom_sf(data = rmf, color = "#FEFE62", fill = NA, lwd = 1) +
@@ -523,7 +607,7 @@ ggplot() +
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Restricted area of 5x5 km in Ottawa Valley Forest."
+#| fig-cap: !expr paste0("Restricted area of 5x5 km in Ottawa Valley Forest (seed ", subset_area_ovf$seed, ").")
 ggplot() +
   geom_spatraster_rgb(data = sat_ovf*1.5) +
   geom_sf(data = ovf, color = "#FEFE62", fill = NA, lwd = 1) +
