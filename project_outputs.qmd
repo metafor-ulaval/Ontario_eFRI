@@ -53,10 +53,10 @@ Sys.setenv(OTB_MAX_RAM_HINT = "65536") # 64 GO
 Sys.setenv(OTB_MEMORY_AVAILABLE = "65536") # 64 GO
 Sys.setenv(GDAL_CACHEMAX = "65536") # 64 GO
 source("../Misc_Scripts/R/Ontario/paths.R") # Project folders (dir_*), working directory = Ontario_eFRI
-otb_dir <- paste0(dir_app, "/softwares/OTB-9.1.0-Win64/bin")
+otb_dir <- dir_otb
 
 
-wd <- dir_livrables # Deliverables (12_livrables, built by livrable_copy.R)
+wd <- dir_deliverables # Deliverables (11_deliverables, built by livrable_copy.R)
 shp_dir <- dir_shapefiles # Shapefiles, one folder per forest, FORMGMT and province_territory
 segmentation_results_dir <- paste0(dir_grm, "/results") # best_parameters_all.rds (processing_time.rds is in dir_segmentation)
 imputation_dir <- dir_imputation # Imputation results (imputation_validation.R)
@@ -535,6 +535,8 @@ In this section and the [next one](#attribute-table-results), the "SPL only" seg
 #| echo: false
 #| message: false
 #| warning: false
+#| fig-width: 10
+#| fig-height: 5
 #| fig-cap: !expr paste0("Ratio of the number of polygons of the smoothed automated stand delineations to the number of photo-interpreted forest inventory polygons in ", n_subset_areas, " random subset areas of 5x5 km (log scale, 1 = same number of polygons).")
 # Round fold-change ticks, finer when the range of the facet is small
 fold_breaks <- function(limits){
@@ -557,15 +559,15 @@ subset_areas_counts %>%
                  bins = 10, fill = "#2A9D8F", color = "#1B5E57", alpha = 0.85) +
   geom_text(data = data.frame(x = c(-Inf, Inf), label = c("less times", "more times"), hjust = c(0, 1)),
             aes(x = x, y = -Inf, label = label, hjust = hjust),
-            vjust = 2.8, size = 3.2, color = "grey30", inherit.aes = FALSE) + # Under both ends of the x-axis of each facet
+            vjust = 3.4, size = 3.2, color = "grey30", inherit.aes = FALSE) + # Under both ends of the x-axis of each facet
   facet_wrap(~Forest, scales = "free") +
   scale_x_continuous(breaks = fold_breaks, labels = fold_labels, expand = expansion(mult = 0.05)) +
   scale_y_continuous(labels = scales::percent) +
   coord_cartesian(clip = "off") + # Draw the end labels outside the panels
-  labs(x = "Number of polygons of the automated stand delineations compared to the photo-interpreted polygons",
+  labs(x = "Number of automated polygons compared to photo-interpreted polygons",
        y = "Proportion of subset areas") +
   theme_bw() +
-  theme(axis.title.x = element_text(margin = margin(t = 18)))
+  theme(axis.title.x = element_text(margin = margin(t = 22)))
 ```
 
 ```{r}

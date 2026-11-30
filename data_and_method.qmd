@@ -61,7 +61,7 @@ Sys.setenv(OTB_MAX_RAM_HINT = "65536") # 64 GO
 Sys.setenv(OTB_MEMORY_AVAILABLE = "65536") # 64 GO
 Sys.setenv(GDAL_CACHEMAX = "65536") # 64 GO
 source("../Misc_Scripts/R/Ontario/paths.R") # Project folders (dir_*), working directory = Ontario_eFRI
-otb_dir <- paste0(dir_app, "/softwares/OTB-9.1.0-Win64/bin")
+otb_dir <- dir_otb
 
 # ArcGIS tools are run in a separate R session: importing arcpy in this session breaks terra::project()
 arcgis_python <- "C:/Program Files/ArcGIS/Pro/bin/Python/envs/arcgispro-py3/python.exe"
@@ -78,7 +78,7 @@ arcpy_run <- function(tool, ...){
   show = TRUE)
 }
 
-wd <- dir_livrables # Deliverables (12_livrables, built by livrable_copy.R)
+wd <- dir_deliverables # Deliverables (11_deliverables, built by livrable_copy.R)
 shp_dir <- dir_shapefiles # Shapefiles, one folder per forest, FORMGMT and province_territory
 segmentation_results_dir <- paste0(dir_grm, "/results") # best_parameters_all.rds (processing_time.rds is in dir_segmentation)
 imputation_dir <- dir_imputation # Imputation results (imputation_validation.R)

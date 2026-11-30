@@ -46,9 +46,9 @@ check_inputs <- function(checks) {
 # The app folder is the folder of this file (shiny::runApp sets it as working directory)
 app_dir <- normalizePath(getwd(), winslash = "/")
 
-# When the app is inside the deliverable folder, the deliverable folder is the default working directory
-default_wd <- normalizePath(paste0(app_dir, "/.."), winslash = "/")
-if (!all(dir.exists(paste0(default_wd, c("/metrics", "/shapefiles"))))) default_wd <- NULL
+# The working directory is the deliverables folder (11_deliverables, or any name), the parent of the app folder
+wd <- dirname(app_dir)
+if (!all(dir.exists(paste0(wd, c("/metrics", "/shapefiles"))))) wd <- NULL
 
 # When launched with the launcher, closing the browser stops the app
 desktop_mode <- Sys.getenv("EFRI_DESKTOP") == "1"
@@ -81,7 +81,7 @@ run_logged <- function(action_name, session, expr, on_error = NULL) {
     })
 }
 
-write_log("App started | R ", R.version$major, ".", R.version$minor, " | app folder : ", app_dir, " | working directory : ", if (is.null(default_wd)) "none" else default_wd)
+write_log("App started | R ", R.version$major, ".", R.version$minor, " | app folder : ", app_dir, " | working directory : ", if (is.null(wd)) "none" else wd)
 
 
 
@@ -100,7 +100,6 @@ ui <- fluidPage(
         bsCollapsePanel("Create new segmentation",
                         div(class = "sidebar-panel",
                             # Working directory
-                            actionButton("wd_browse", "Choose a working directory"),
                             verbatimTextOutput("selected_wd"),
                             uiOutput("forest_list"),
                             # Parameters
@@ -145,39 +144,19 @@ server <- function(input, output, session) {
   # 🟠 = Reactive components
   # 🟣 = Action button components
 
-  # 🟠 Working directory via the native OS dialog 🟠
-  wd_value <- reactiveVal(default_wd)
-
-  observeEvent(input$wd_browse, {
-    start_dir <- if (is.null(wd_value())) "" else wd_value()
-
-    path <- tryCatch(utils::choose.dir(default = start_dir, caption = "Select the eFRI working directory"),
-                     error = function(e) NA_character_)
-
-    # NA = user cancelled
-    if (length(path) == 1 && !is.na(path)) {
-      wd_value(normalizePath(path, winslash = "/", mustWork = FALSE))
-    }
-  })
-
-  selected_wd_reactive <- reactive({
-    req(wd_value())
-    wd_value()
-  })
-
-  # Directory displayed in text
+  # 🟠 Working directory displayed in text 🟠
   output$selected_wd <- renderText({
-    if (is.null(wd_value())) "No directory selected" else wd_value()
+    if (is.null(wd)) paste0("Data not found : metrics/ and shapefiles/ must be in ", dirname(app_dir)) else wd
   })
 
   # 🟠 Output folder of the segmentation 🟠
   segmentation_wd_reactive <- reactive({
-    paste0(wd_value(), "/segmentation/", input$forest, "/automated_", input$name)
+    paste0(wd, "/segmentation/", input$forest, "/automated_", input$name)
   })
 
   # 🟠 Checks shared by the compute and add to map buttons 🟠
   common_checks <- function() {
-    list("Choose working directory." = is.null(wd_value()),
+    list("Data not found : metrics/ and shapefiles/ must be in the folder that contains the app folder." = is.null(wd),
          "Choose forest." = is.null(input$forest),
          "Choose output name." = !isTruthy(input$name))
   }
@@ -191,11 +170,11 @@ server <- function(input, output, session) {
 
   # 🟣 Forest list 🟣
   output$forest_list <- renderUI({
-    req(selected_wd_reactive())
+    req(wd)
     radioButtons(
       inputId = "forest",
       label = "Choose the forest where to peform segmentation :",
-      choices = list.files(paste0(selected_wd_reactive(), "/metrics")),
+      choices = list.files(paste0(wd, "/metrics")),
       selected = character(0),
       width = "100%",
     )
@@ -203,9 +182,9 @@ server <- function(input, output, session) {
 
   # 🟠 Reactive ctg 🟠
   ctg_reactive <- reactive({
-    req(input$forest, selected_wd_reactive())
+    req(input$forest, wd)
 
-    st_read(paste0(selected_wd_reactive(), "/shapefiles/", input$forest, "/ctg.shp"), quiet = TRUE)
+    st_read(paste0(wd, "/shapefiles/", input$forest, "/ctg.shp"), quiet = TRUE)
   })
 
   # 🟠 Update ctg 🟠
@@ -232,8 +211,8 @@ server <- function(input, output, session) {
 
   # 🟠 Read metrics informations 🟠
   metrics_infos_reactive <- reactive({
-    req(input$forest, selected_wd_reactive())
-    list.files(paste0(selected_wd_reactive(), "/metrics/", input$forest), full.names = TRUE) %>%
+    req(input$forest, wd)
+    list.files(paste0(wd, "/metrics/", input$forest), full.names = TRUE) %>%
       read_metrics()
   })
 
@@ -281,10 +260,10 @@ server <- function(input, output, session) {
 
   # 🟣 Mask list 🟣
   output$masks_list <- renderUI({
-    req(input$forest, selected_wd_reactive())
+    req(input$forest, wd)
 
     possibles_masks <- c("roads.shp", "waterbodies.shp")
-    shp_lists <- list.files(paste0(selected_wd_reactive(), "/shapefiles/", input$forest))
+    shp_lists <- list.files(paste0(wd, "/shapefiles/", input$forest))
     masks_available <- shp_lists[shp_lists %in% possibles_masks]
     masks_available <- sub(".shp", "", masks_available)
 
@@ -326,7 +305,7 @@ server <- function(input, output, session) {
               " | subset area drawn : ", !is.null(select_area()$finished))
 
     segmentation_wd <- segmentation_wd_reactive()
-    otb_dir <- find_otb_dir(app_dir, wd_value())
+    otb_dir <- find_otb_dir(app_dir, wd)
 
     # 🟢 Conditions 🟢
     if (!check_inputs(c(common_checks(), list(
@@ -374,7 +353,7 @@ server <- function(input, output, session) {
     memory <- memory_budget()
     write_log("Memory (MB) | OTB : ", memory$ram_mb, " | GDAL cache : ", memory$gdal_cache_mb)
 
-    params <- list(wd = selected_wd_reactive(),
+    params <- list(wd = wd,
                    forest = input$forest,
                    segmentation_wd = segmentation_wd,
                    segmentation_metrics = input$segmentation_metrics,

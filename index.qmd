@@ -40,7 +40,7 @@ library(patchwork)
 #| message: false
 #| warning: false
 source("../Misc_Scripts/R/Ontario/paths.R") # Project folders (dir_*), working directory = Ontario_eFRI
-wd  <- dir_livrables
+wd  <- dir_deliverables
 shp_dir <- dir_shapefiles # Shapefiles, one folder per forest, FORMGMT and province_territory
 metrics_dir <- dir_metrics_cleaned # Metrics of each forest (dendro, lidar, other, sentinel2)
 pal <- c(OVF = "#5B9BD5", RMF = "#A9D18E", DFA = "red")
