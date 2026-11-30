@@ -535,15 +535,37 @@ In this section and the [next one](#attribute-table-results), the "SPL only" seg
 #| echo: false
 #| message: false
 #| warning: false
-#| fig-cap: !expr paste0("Difference in number of polygons (smoothed automated stand delineations minus photo-interpreted forest inventory polygons) in ", n_subset_areas, " random subset areas of 5x5 km.")
+#| fig-cap: !expr paste0("Ratio of the number of polygons of the smoothed automated stand delineations to the number of photo-interpreted forest inventory polygons in ", n_subset_areas, " random subset areas of 5x5 km (log scale, 1 = same number of polygons).")
+# Round fold-change ticks, finer when the range of the facet is small
+fold_breaks <- function(limits){
+  folds <- if(diff(limits) < 2) c(1, 1.1, 1.25, 1.5, 2) else c(1, 2, 4, 8, 16)
+  breaks <- sort(unique(log2(c(1 / folds, folds))))
+  breaks[breaks >= limits[1] & breaks <= limits[2]]
+}
+
+# Fold-change labels: x2 on both sides of 1, "less times" on the left and "more times" on the right
+fold_labels <- function(breaks){
+  case_when(abs(breaks) < 1e-9 ~ "1",
+            TRUE ~ paste0("×", format(2^abs(breaks), digits = 3, drop0trailing = TRUE, trim = TRUE)))
+}
+
 subset_areas_counts %>%
   mutate(Forest = factor(Forest, levels = forests),
-         difference = n_segmentation - n_forest) %>%
-  ggplot(aes(x = difference)) +
-  geom_histogram(bins = 10, fill = "grey60", color = "black") +
+         log_ratio = log2(n_segmentation / n_forest)) %>% # Log scale, so x2 less and x2 more are at the same distance from 1
+  ggplot(aes(x = log_ratio)) +
+  geom_histogram(aes(y = after_stat(density * width)), # Proportion of the subset areas of each forest (bars of a panel sum to 1)
+                 bins = 10, fill = "#2A9D8F", color = "#1B5E57", alpha = 0.85) +
+  geom_text(data = data.frame(x = c(-Inf, Inf), label = c("less times", "more times"), hjust = c(0, 1)),
+            aes(x = x, y = -Inf, label = label, hjust = hjust),
+            vjust = 2.8, size = 3.2, color = "grey30", inherit.aes = FALSE) + # Under both ends of the x-axis of each facet
   facet_wrap(~Forest, scales = "free") +
-  labs(x = "Difference in number of polygons per 5x5 km subset area", y = "Number of subset areas") +
-  theme_bw()
+  scale_x_continuous(breaks = fold_breaks, labels = fold_labels, expand = expansion(mult = 0.05)) +
+  scale_y_continuous(labels = scales::percent) +
+  coord_cartesian(clip = "off") + # Draw the end labels outside the panels
+  labs(x = "Number of polygons of the automated stand delineations compared to the photo-interpreted polygons",
+       y = "Proportion of subset areas") +
+  theme_bw() +
+  theme(axis.title.x = element_text(margin = margin(t = 18)))
 ```
 
 ```{r}

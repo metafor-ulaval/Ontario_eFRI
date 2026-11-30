@@ -4,10 +4,6 @@ library(shinyjs)
 library(shinyBS)
 library(leaflet)
 library(dplyr)
-library(purrr)
-library(stringr)
-library(tibble)
-library(magrittr)
 library(sf)
 library(terra)
 library(mapedit)
@@ -20,37 +16,6 @@ library(eFRItools)
 
 
 # 🟡🟡 Functions 🟡🟡 ----
-# 🌐 Fonction qui permet de zoomer sur le shapefile 🌐
-set_view_auto <- function(map,
-                          shp) {
-  # Extraction de l'etendue du shapefile
-  bbox <- st_bbox(shp)
-
-  # Calculer la largeur et la hauteur
-  width <- bbox["xmax"] - bbox["xmin"]
-  height <- bbox["ymax"] - bbox["ymin"]
-
-  # Calculer la taille maximale
-  size <- max(width, height)
-
-  # Application de la fonction de régression log pour le niveau de zoom
-  slope <- -1.436848  # Coefficient de régression
-  intercept <- 8.347449  # Intercept
-
-  # Calculer le niveau de zoom avec la fonction
-  zoom_fct <- intercept + slope * log(size)
-
-  # Limiter le niveau de zoom au valeur minimales et maximales de leaflet
-  zoom_fct <- max(min(zoom_fct, 18), 2)
-
-  setView(map,
-          lng = mean(st_coordinates(shp)[, 1]),
-          lat = mean(st_coordinates(shp)[, 2]),
-          zoom = zoom_fct) -> zoomed_map
-
-  return(zoomed_map)
-}
-
 # 🌐 Memory given to OTB and GDAL, based on the memory available on the computer 🌐
 memory_budget <- function(fraction = 0.6) {
   avail_mb <- ps::ps_system_memory()$avail / 1024^2
@@ -62,10 +27,15 @@ memory_budget <- function(fraction = 0.6) {
 
 # 🌐 Find OTB, first in the app folder, then in the working directory 🌐
 find_otb_dir <- function(app_dir, wd) {
-  c(paste0(app_dir, "/softwares/OTB-9.1.0-Win64/bin"),
-    paste0(wd, "/softwares/OTB-9.1.0-Win64/bin")) %>%
-    keep(dir.exists) %>%
-    head(1)
+  head(Filter(dir.exists, c(paste0(app_dir, "/softwares/OTB-9.1.0-Win64/bin"),
+                            paste0(wd, "/softwares/OTB-9.1.0-Win64/bin"))), 1)
+}
+
+# 🌐 Show the message of the first failed check : TRUE when all checks pass 🌐
+check_inputs <- function(checks) {
+  failed <- names(checks)[vapply(checks, isTRUE, logical(1))]
+  if (length(failed) != 0) showNotification(failed[1], type = "message", duration = 15)
+  length(failed) == 0
 }
 
 
@@ -134,22 +104,13 @@ ui <- fluidPage(
                             verbatimTextOutput("selected_wd"),
                             uiOutput("forest_list"),
                             # Parameters
-                            uiOutput("segmentation_metrics_list"), # Peut-être mettre un min et un max a cocher
-                            uiOutput("summary_metrics_list"), # Peut-être mettre un min et un max a cocher
+                            uiOutput("segmentation_metrics_list"),
+                            uiOutput("summary_metrics_list"),
                             uiOutput("masks_list"),
                             strong("Choose generic region merging parameters :"),
                             numericInput("grm_thresh", "Threshold (0-100)", 50, min = 0, max = 100, step = 1),
-                            # strong("Maximum heterogeneity allowed when merging, controlling how fine or coarse the segmentation is"),
-                            # "Small threshold → fine segmentation (many small regions).",
-                            # "Large threshold → coarse segmentation (fewer, larger regions).",
                             numericInput("grm_spec", "Weight of spectral homogeneity (0-1)", 0.5, min = 0, max = 1, step = 0.1),
-                            # strong("Weight given to spectral similarity (pixel values, band means) when deciding whether regions should merge."),
-                            # "If high → segmentation will mostly respect spectral values.",
-                            # "If low → spectral similarity matters little, other criteria (shape) dominate.",
                             numericInput("grm_spat", "Weight of spatial homogeneity (0-1)", 0.5, min = 0, max = 1, step = 0.1),
-                            # strong("Weight given to shape similarity (compactness and smoothness) when deciding whether regions should merge."),
-                            # "If high → the algorithm favors compact, smooth regions even if spectral similarity is weaker.",
-                            # "If low → region boundaries will mostly follow spectral homogeneity.",
                             # Action button to show plots and compute statistics
                             textInput("name", "Choose output name :", ""),
                             actionButton("run", "Compute enhanced forest resources inventory polygons"),
@@ -190,15 +151,8 @@ server <- function(input, output, session) {
   observeEvent(input$wd_browse, {
     start_dir <- if (is.null(wd_value())) "" else wd_value()
 
-    path <- tryCatch({
-      if (.Platform$OS.type == "windows") {
-        utils::choose.dir(default = start_dir,
-                          caption = "Select the eFRI working directory")
-      } else {
-        tcltk::tk_choose.dir(default = start_dir,
-                             caption = "Select the eFRI working directory")
-      }
-    }, error = function(e) NA_character_)
+    path <- tryCatch(utils::choose.dir(default = start_dir, caption = "Select the eFRI working directory"),
+                     error = function(e) NA_character_)
 
     # NA = user cancelled
     if (length(path) == 1 && !is.na(path)) {
@@ -215,6 +169,18 @@ server <- function(input, output, session) {
   output$selected_wd <- renderText({
     if (is.null(wd_value())) "No directory selected" else wd_value()
   })
+
+  # 🟠 Output folder of the segmentation 🟠
+  segmentation_wd_reactive <- reactive({
+    paste0(wd_value(), "/segmentation/", input$forest, "/automated_", input$name)
+  })
+
+  # 🟠 Checks shared by the compute and add to map buttons 🟠
+  common_checks <- function() {
+    list("Choose working directory." = is.null(wd_value()),
+         "Choose forest." = is.null(input$forest),
+         "Choose output name." = !isTruthy(input$name))
+  }
 
   # 🟢 Map initialisation 🟢
   select_area <- callModule(mapedit::editMod,
@@ -251,8 +217,10 @@ server <- function(input, output, session) {
       st_union() %>%
       st_transform(4326) -> ctg_clean
 
+    bbox <- st_bbox(ctg_clean)
+
     leafletProxy("map_draw_module-map") %>%
-      set_view_auto(ctg_clean) %>%
+      fitBounds(bbox[["xmin"]], bbox[["ymin"]], bbox[["xmax"]], bbox[["ymax"]]) %>%
       clearGroup("ctg") %>%
       addPolygons(data = ctg_clean,
                   group = "ctg",
@@ -269,16 +237,19 @@ server <- function(input, output, session) {
       read_metrics()
   })
 
+  # 🟠 Metrics available for segmentation and summary 🟠
+  metric_choices_reactive <- reactive({
+    metrics_infos_reactive() %>%
+      dplyr::filter(resolution == 20, type %in% c("lidar", "dendro", "sentinel2")) %>%
+      dplyr::pull(name)
+  })
+
   # 🟣 Metric list 🟣
   output$segmentation_metrics_list <- renderUI({
-    req(metrics_infos_reactive())
     selectizeInput(
       inputId = "segmentation_metrics",
       label = "Choose 3 to 8 metrics to peform segmentation :",
-      choices = metrics_infos_reactive() %>%
-        dplyr::filter(resolution == 20) %>%
-        dplyr::filter(type %in% c("lidar", "dendro", "sentinel2")) %>%
-        dplyr::pull(name),
+      choices = metric_choices_reactive(),
       selected = c("z_p95", "z_above2", "z_skew"),
       multiple = TRUE,
       width = "100%",
@@ -293,14 +264,10 @@ server <- function(input, output, session) {
 
   # 🟣 Summary metrics list 🟣
   output$summary_metrics_list <- renderUI({
-    req(metrics_infos_reactive())
     selectizeInput(
       inputId = "summary_metrics",
       label = "Choose summary metrics :",
-      choices = metrics_infos_reactive() %>%
-        dplyr::filter(resolution == 20) %>%
-        dplyr::filter(type %in% c("lidar", "dendro", "sentinel2")) %>%
-        dplyr::pull(name),
+      choices = metric_choices_reactive(),
       selected = c("vmerch_ha", "qmdbh", "dens", "ba_ha"),
       multiple = TRUE,
       width = "100%",
@@ -323,7 +290,7 @@ server <- function(input, output, session) {
 
     checkboxGroupInput("masks",
                        "Choose the masks to peform segmentation :",
-                       choices = setNames(masks_available, str_to_title(masks_available)),
+                       choices = setNames(masks_available, tools::toTitleCase(masks_available)),
                        selected = c("roads", "waterbodies"))
   })
 
@@ -345,7 +312,7 @@ server <- function(input, output, session) {
   # 🟠 Compute enhanced forest resources inventory polygons 🟠
   observeEvent(input$run, run_logged("Compute", session, on_error = function() {
     # Remove the output folder if nothing was written in it, and reset the buttons
-    segmentation_wd <- paste0(isolate(selected_wd_reactive()), "/segmentation/", isolate(input$forest), "/automated_", isolate(input$name))
+    segmentation_wd <- isolate(segmentation_wd_reactive())
     if (dir.exists(segmentation_wd) && length(list.files(segmentation_wd)) == 0) unlink(segmentation_wd, recursive = TRUE)
     if (!is.null(isolate(run_state$process)) && isolate(run_state$process)$is_alive()) isolate(run_state$process)$kill_tree()
     stop_run()
@@ -358,73 +325,18 @@ server <- function(input, output, session) {
               " | thresh / spec / spat : ", input$grm_thresh, " / ", input$grm_spec, " / ", input$grm_spat,
               " | subset area drawn : ", !is.null(select_area()$finished))
 
-    # 🟢 Condition 0 🟢
-    if(!is.null(run_state$process)){
-      showNotification("A computation is already running.", type = "message", duration = 15, session = session)
-      return()
-    }
+    segmentation_wd <- segmentation_wd_reactive()
+    otb_dir <- find_otb_dir(app_dir, wd_value())
 
-    # 🟢 Condition 1 🟢
-    if(is.null(wd_value())){
-      showNotification("Choose working directory.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    # 🟢 Condition 2 🟢
-    if(is.null(input$forest)){
-      showNotification("Choose forest.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    # 🟢 Condition 3 🟢
-    if(!isTruthy(input$name)){
-      showNotification("Choose output name.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    # 🟢 Condition 3b 🟢
-    if(!grepl("^[A-Za-z0-9_-]+$", input$name)){
-      showNotification("Output name can only contain letters (without accents), numbers, '-' and '_'.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    # 🟢 Set wd 🟢
-    paste0(selected_wd_reactive(), "/segmentation/", input$forest, "/automated_", input$name) -> segmentation_wd
-
-    # 🟢 Condition 4 🟢
-    if(file.exists(paste0(segmentation_wd, "/data.gpkg"))){
-      showNotification("This segmentation already exist.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    # 🟢 Condition 5 🟢
-    if(length(input$segmentation_metrics) < 3){
-      showNotification("Choose at least 3 segmentation metrics.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    # 🟢 Condition 5b 🟢
-    if(!isTruthy(input$grm_thresh) || input$grm_thresh <= 0 || input$grm_thresh > 100){
-      showNotification("Threshold must be greater than 0 and lower or equal to 100.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    if(!isTruthy(input$grm_spec) || input$grm_spec <= 0 || input$grm_spec > 1){
-      showNotification("Weight of spectral homogeneity must be greater than 0 and lower or equal to 1.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    if(!isTruthy(input$grm_spat) || input$grm_spat <= 0 || input$grm_spat > 1){
-      showNotification("Weight of spatial homogeneity must be greater than 0 and lower or equal to 1.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    # 🟢 Condition 6 🟢
-    otb_dir <- find_otb_dir(app_dir, selected_wd_reactive())
-    if(length(otb_dir) == 0){
-      showNotification("Orfeo ToolBox (OTB-9.1.0-Win64) was not found in the softwares folder.", type = "error", duration = 15, session = session)
-      return()
-    }
+    # 🟢 Conditions 🟢
+    if (!check_inputs(c(common_checks(), list(
+      "Output name can only contain letters (without accents), numbers, '-' and '_'." = !grepl("^[A-Za-z0-9_-]+$", input$name),
+      "This segmentation already exist." = file.exists(paste0(segmentation_wd, "/data.gpkg")),
+      "Choose at least 3 segmentation metrics." = length(input$segmentation_metrics) < 3,
+      "Threshold must be greater than 0 and lower or equal to 100." = !isTruthy(input$grm_thresh) || input$grm_thresh <= 0 || input$grm_thresh > 100,
+      "Weight of spectral homogeneity must be greater than 0 and lower or equal to 1." = !isTruthy(input$grm_spec) || input$grm_spec <= 0 || input$grm_spec > 1,
+      "Weight of spatial homogeneity must be greater than 0 and lower or equal to 1." = !isTruthy(input$grm_spat) || input$grm_spat <= 0 || input$grm_spat > 1,
+      "Orfeo ToolBox (OTB-9.1.0-Win64) was not found in the softwares folder." = length(otb_dir) == 0)))) return()
 
     # 🟢 Get epsg from dem 🟢
     metrics_infos_reactive() %>%
@@ -433,7 +345,7 @@ server <- function(input, output, session) {
       rast() %>%
       st_crs() -> epsg
 
-    # 🟢 Condition 7 🟢
+    # 🟢 Subset area 🟢
     extraction_area <- NULL
     if(!is.null(select_area()$finished)){
       select_area()$finished %>%
@@ -447,13 +359,11 @@ server <- function(input, output, session) {
         showNotification("Subset area is outside of catalog, please place area within catalog or remove it.", type = "message", duration = 15, session = session)
         return()
       }
-    } else {
-      showNotification("No subset area selected, the whole forest management unit will be processed. This can take a long time.", type = "warning", duration = 30, session = session)
-    }
 
-    if(!is.null(extraction_area)){
       write_log("Subset area | features : ", nrow(extraction_area), " | bbox : ", paste(round(sf::st_bbox(extraction_area)), collapse = ", "),
                 " | columns : ", paste(names(extraction_area), collapse = ", "))
+    } else {
+      showNotification("No subset area selected, the whole forest management unit will be processed. This can take a long time.", type = "warning", duration = 30, session = session)
     }
 
     # 🟢 Create wd 🟢
@@ -568,82 +478,26 @@ server <- function(input, output, session) {
   # 🟠 Add Segmentation to map 🟠
   observeEvent(input$add_segmentation, {
 
-    # 🟢 Condition 1 🟢
-    if(is.null(wd_value())){
-      showNotification("Choose working directory.", type = "message", duration = 15, session = session)
-      return()
-    }
+    data_file <- paste0(segmentation_wd_reactive(), "/data.gpkg")
 
-    # 🟢 Condition 2 🟢
-    if(is.null(input$forest)){
-      showNotification("Choose forest.", type = "message", duration = 15, session = session)
-      return()
-    }
+    # 🟢 Conditions 🟢 (a failed computation never writes the segmentation_data_imputed layer)
+    if (!check_inputs(c(common_checks(), list(
+      "This segmentation doesn't exist." = !dir.exists(segmentation_wd_reactive()),
+      "This segmentation is not completed." = !file.exists(data_file) || !"segmentation_data_imputed" %in% st_layers(data_file)$name)))) return()
 
-    # 🟢 Condition 3 🟢
-    if(!isTruthy(input$name)){
-      showNotification("Choose output name.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    # 🟢 Set wd 🟢
-    paste0(selected_wd_reactive(), "/segmentation/", input$forest, "/automated_", input$name) -> segmentation_wd
-
-    # 🟢 Condition 4 🟢
-    if(!dir.exists(segmentation_wd)){
-      showNotification("This segmentation doesn't exist.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    # 🟢 Condition 5 🟢
-    metadata_file <- paste0(segmentation_wd, "/metadata.txt")
-    metadata <- if (file.exists(metadata_file)) readLines(metadata_file, warn = FALSE) else character(0)
-    failed <- which(metadata == "Failed : ")
-
-    if(length(failed) != 0){
-      showNotification(paste0("This segmentation failed : ", paste(metadata[-seq_len(failed[1])], collapse = " ")),
-                       type = "error", duration = NULL, session = session)
-      return()
-    }
-
-    # 🟢 Condition 6 🟢
-    layer_names <- if (file.exists(paste0(segmentation_wd, "/data.gpkg"))) st_layers(paste0(segmentation_wd, "/data.gpkg"))$name else character(0)
-
-    if(!any(layer_names == "segmentation_data_imputed")){
-      showNotification("This segmentation is not completed.", type = "message", duration = 15, session = session)
-      return()
-    }
-
-    st_read(dsn = paste0(segmentation_wd, "/data.gpkg"),
-                            layer = "segmentation_data_imputed",
-                            quiet = T) %>%
+    st_read(dsn = data_file,
+            layer = "segmentation_data_imputed",
+            quiet = T) %>%
       st_transform(4326) -> segmentation
 
-    make_popup_generic <- function(x) {
-      # x = one row of attributes (data.frame)
-
-      # Format: "colname: value<br>"
-      paste0(
-        mapply(
-          function(name, value) paste0("<b>", name, ":</b> ", value, "<br>"),
-          names(x),
-          x,
-          USE.NAMES = FALSE
-        ),
-        collapse = ""
-      )
-    }
-
+    # Popup : "colname: value<br>" for each column
     attrs <- sf::st_drop_geometry(segmentation)
+    popup_text <- do.call(paste0, Map(function(name, value) paste0("<b>", name, ":</b> ", value, "<br>"), names(attrs), attrs))
 
-    popup_text <- vapply(
-      seq_len(nrow(attrs)),
-      FUN = function(i) make_popup_generic(attrs[i, ]),
-      FUN.VALUE = character(1)
-    )
+    bbox <- st_bbox(segmentation)
 
     leafletProxy("map_draw_module-map") %>%
-      set_view_auto(segmentation) %>%
+      fitBounds(bbox[["xmin"]], bbox[["ymin"]], bbox[["xmax"]], bbox[["ymax"]]) %>%
       clearGroup("segmentation") %>%
       addPolygons(data = segmentation,
                   group = "segmentation",
