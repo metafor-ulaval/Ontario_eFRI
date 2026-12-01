@@ -662,6 +662,7 @@ Most of the attributes are derived from external layers. The following layers we
 #| label: fig-eFRI-attibute-table-data-1
 #| out-width: "100%" # As wide as the before/after sliders
 #| fig-dpi: 200 # Sharp when enlarged
+#| fig-height: 9 # Taller figure, so the map keeps its size above the 6-row legend
 #| echo: false
 #| results: hide
 #| message: false

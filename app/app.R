@@ -162,11 +162,20 @@ server <- function(input, output, session) {
   }
 
   # 🟢 Map initialisation 🟢
-  select_area <- callModule(mapedit::editMod,
-                            id = "map_draw_module",
-                            leafmap = leaflet() %>% addProviderTiles("Esri.WorldImagery", group = "Satellite"),
-                            sf = TRUE,
-                            record = FALSE)
+  callModule(mapedit::editMod,
+             id = "map_draw_module",
+             leafmap = leaflet() %>% addProviderTiles("Esri.WorldImagery", group = "Satellite"),
+             sf = TRUE,
+             record = FALSE)
+
+  # 🟠 Subset area : the polygons drawn on the map 🟠
+  # Read from the draw toolbar (all the features on the map), not from the value returned by editMod, which keeps failing
+  # ("should be of type 'Feature'") once some polygons are edited or deleted
+  drawn_area_reactive <- reactive({
+    features <- Filter(function(x) identical(x$type, "Feature"), input[["map_draw_module-map_draw_all_features"]]$features)
+    if (length(features) == 0) return(NULL)
+    st_read(jsonlite::toJSON(list(type = "FeatureCollection", features = features), auto_unbox = TRUE, digits = NA), quiet = TRUE)
+  })
 
   # 🟣 Forest list 🟣
   output$forest_list <- renderUI({
@@ -302,7 +311,7 @@ server <- function(input, output, session) {
               " | summary metrics : ", paste(input$summary_metrics, collapse = ", "),
               " | masks : ", paste(input$masks, collapse = ", "),
               " | thresh / spec / spat : ", input$grm_thresh, " / ", input$grm_spec, " / ", input$grm_spat,
-              " | subset area drawn : ", !is.null(select_area()$finished))
+              " | subset area drawn : ", !is.null(drawn_area_reactive()))
 
     segmentation_wd <- segmentation_wd_reactive()
     otb_dir <- find_otb_dir(app_dir, wd)
@@ -326,9 +335,8 @@ server <- function(input, output, session) {
 
     # 🟢 Subset area 🟢
     extraction_area <- NULL
-    if(!is.null(select_area()$finished)){
-      select_area()$finished %>%
-        st_as_sf() %>%
+    if(!is.null(drawn_area_reactive())){
+      drawn_area_reactive() %>%
         st_transform(epsg) -> extraction_area
 
       ctg_reactive() %>%
