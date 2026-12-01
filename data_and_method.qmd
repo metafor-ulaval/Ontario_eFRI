@@ -72,7 +72,7 @@ arcpy_run <- function(tool, ...){
   show = TRUE)
 }
 
-wd <- dir_deliverables # Deliverables (11_deliverables, built by livrable_copy.R)
+wd <- dir_deliverables # Deliverables (11_deliverables, built by build_deliverables.R)
 shp_dir <- dir_shapefiles # Shapefiles, one folder per forest, FORMGMT and province_territory
 segmentation_results_dir <- paste0(dir_grm, "/results") # best_parameters_all.rds (processing_time.rds is in dir_segmentation)
 imputation_dir <- dir_imputation # Imputation results (imputation_validation.R)

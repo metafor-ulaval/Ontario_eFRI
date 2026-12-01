@@ -52,11 +52,12 @@ library(metafortools)
 Sys.setenv(OTB_MAX_RAM_HINT = "65536") # 64 GO
 Sys.setenv(OTB_MEMORY_AVAILABLE = "65536") # 64 GO
 Sys.setenv(GDAL_CACHEMAX = "65536") # 64 GO
+terraOptions(progress = 0) # No terra progress bar, otherwise it is printed in the rendered page
 source("../Misc_Scripts/R/Ontario/paths.R") # Project folders (dir_*), working directory = Ontario_eFRI
 otb_dir <- dir_otb
 
 
-wd <- dir_deliverables # Deliverables (11_deliverables, built by livrable_copy.R)
+wd <- dir_deliverables # Deliverables (11_deliverables, built by build_deliverables.R)
 shp_dir <- dir_shapefiles # Shapefiles, one folder per forest, FORMGMT and province_territory
 segmentation_results_dir <- paste0(dir_grm, "/results") # best_parameters_all.rds (processing_time.rds is in dir_segmentation)
 imputation_dir <- dir_imputation # Imputation results (imputation_validation.R)
@@ -619,7 +620,8 @@ readRDS(paste0(dir_segmentation, "/processing_time.rds")) %>%
   # Older runs have no reference step: its time was included in eFRI_imputation
   mutate(eFRI_build_imputation_reference = coalesce(eFRI_build_imputation_reference, 0)) %>%
   mutate(Total = rowSums(across(eFRI_segmentation:SmoothPolygon_cartography)),
-         `Attribute table and imputation` = eFRI_attribute_table + eFRI_build_imputation_reference + eFRI_imputation,
+         Segmentation = eFRI_segmentation + Clip_analysis, # Segmentation clipped on the FMU
+         Imputation = eFRI_build_imputation_reference + eFRI_imputation,
          model_id = recode(model_id,
                            spl_only = "SPL only",
                            spl_s2_red_edge = "SPL + S2 red edge",
@@ -627,9 +629,9 @@ readRDS(paste0(dir_segmentation, "/processing_time.rds")) %>%
   select(Forest = forest,
          Model = model_id,
          `Number of polygons` = n_polygons,
-         Segmentation = eFRI_segmentation,
-         Clipping = Clip_analysis,
-         `Attribute table and imputation`,
+         Segmentation,
+         `Attribute table` = eFRI_attribute_table,
+         Imputation,
          Smoothing = SmoothPolygon_cartography,
          Total) %>%
   knitr::kable()
@@ -1086,138 +1088,127 @@ ggplot() +
 # **2** Example of the final attributed polygon dataset {-#attribute-table-results}
 In addition to producing automated stand delineations, the project generated attributed polygon datasets intended to support forest inventory applications. Each polygon is associated with forest attributes obtained directly from available geospatial datasets or estimated using the procedures described in the Data and Methods section.
 
-Figure X illustrates the structure of the final dataset for an example stand.
+@fig-eFRI-attribute-map and @tbl-eFRI-attribute-table illustrate the structure of the final dataset for an example stand.
 *Tes exemples de valeurs par polygone avec palette couleur
-•	Une capture d'écran ArcGIS/QGIS avec le produit polygonal. 
-•	Un polygone sélectionné. 
+•	Une capture d'écran ArcGIS/QGIS avec le produit polygonal.
+•	Un polygone sélectionné.
 •	Sa table attributaire visible.
 
-The next figures show what can look like some of theses attributes.
-
 ```{r}
-#| label: fig-eFRI-attibut-forest-age
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-cap: "Forest age"
-ggplot() +
-  geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
-  geom_sf(data = segmentation_smoothed_rmf_clip, aes(fill = AGE)) + 
-  labs(fill = "Forest age") +
-  scale_fill_continuous(palette = c("#D81B60", "#FFC107", "#004D40"),
-                        breaks = scales::pretty_breaks(n = 3)) +
-  coord_subset_rmf +
-  theme_bw() +
-  theme(legend.position = "bottom")
+#| label: attribute-data
+#| include: false
+# Whole polygons of the 5x5 km subset area (st_filter, not clipped)
+segmentation_smoothed_rmf %>%
+  st_filter(subset_area_rmf) %>%
+  arrange(id) %>%
+  mutate(across(c(YRHARVEST, YRFIRE), as.numeric)) %>%
+  select(-any_of(c("SOURCE", "YRSOURCE", "InPoly_FID", "SmoPgnFlag"))) -> attribute_polygons
+
+# Selected polygon: a large forested polygon close to the center of the subset area
+attribute_polygons %>%
+  filter(str_detect(POLYTYPE, "TREED"), AREA >= quantile(AREA, 0.75)) %>%
+  mutate(distance = as.numeric(st_distance(st_centroid(st_geometry(.)), st_centroid(st_geometry(subset_area_rmf))))) %>%
+  slice_min(distance, n = 1, with_ties = FALSE) %>%
+  pull(id) -> selected_id
+
+# Attributes shown on the map (field = label)
+attribute_labels <- c(AGE = "Forest age", YRDEP = "Year of last disturbance", DEPTYPE = "Type of last disturbance",
+                      DEPPROP = "Proportion disturbed", YRHARVEST = "Year of last harvest", HARVESTPROP = "Proportion harvested",
+                      YRFIRE = "Year of last fire", FIREPROP = "Proportion burned", POLYTYPE = "Land cover type",
+                      POLYTYPEPROP = "Proportion of the land cover type", PROPFORESTED = "Proportion forested",
+                      VMERCH_HA = "Merchantable volume per hectare", QMDBH = "Quadratic mean diameter at breast height",
+                      DENS = "Stem density", BA_HA = "Basal area per hectare", HEIGHT = "Height (median z_p95)",
+                      CANOPY_COVER = "Canopy cover (median z_above2)", SLOPE = "Median slope",
+                      MOISTURE = "Soil moisture (SAGA wetness index)", FUNCTIONAL_GROUP_3 = "Functional group",
+                      SP_NO_1 = "Main species", SP_NO_2 = "Second species", AREA = "Area", PERIMETER = "Perimeter")
+
+# Fill colors, hover values and legend of each attribute (the map switches between them in JavaScript)
+attribute_styles <- map(names(attribute_labels), function(a){
+  x <- attribute_polygons[[a]]
+  if(is.numeric(x)){
+    pal <- colorNumeric(c("#D81B60", "#FFC107", "#004D40"), x, na.color = "transparent")
+    breaks <- unique(seq(min(x, na.rm = TRUE), max(x, na.rm = TRUE), length.out = 5)) # Legend from min to max
+    legend <- list(colors = pal(breaks), labels = as.character(signif(breaks, 3)))
+    values <- ifelse(is.na(x), "No value", format(round(x, 2), big.mark = " ", trim = TRUE))
+  } else {
+    pal <- colorFactor(hcl.colors(n_distinct(na.omit(x)), "Dark 3"), x, na.color = "transparent")
+    legend <- list(colors = pal(sort(unique(na.omit(x)))), labels = sort(unique(na.omit(x))))
+    values <- ifelse(is.na(x), "No value", x)
+  }
+  list(label = attribute_labels[[a]], colors = pal(x), values = values, legend = legend)
+}) %>%
+  setNames(names(attribute_labels))
 ```
 
+@fig-eFRI-attribute-map shows the smoothed automated stand delineations of the 5x5 km subset area of Romeo Malette Forest. Choose an attribute in the list at the top of the map, and hover a polygon to read its value.
+
+::: {#fig-eFRI-attribute-map}
 ```{r}
-#| label: fig-eFRI-attibut-last-disturbance
+#| label: eFRI-attribute-map
 #| echo: false
-#| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Year of last disturbance"
-ggplot() +
-  geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
-  geom_sf(data = segmentation_smoothed_rmf_clip, aes(fill = YRDEP)) + 
-  labs(fill = "Year of last disturbance") +
-  scale_fill_continuous(palette = c("#D81B60", "#FFC107", "#004D40"),
-                        breaks = scales::pretty_breaks(n = 3)) +
-  coord_subset_rmf +
-  theme_bw() +
-  theme(legend.position = "bottom")
+attribute_polygons %>%
+  st_transform(4326) %>%
+  leaflet(width = "100%", height = 600,
+          options = leafletOptions(zoomControl = FALSE, dragging = FALSE, scrollWheelZoom = FALSE, doubleClickZoom = FALSE,
+                                   touchZoom = FALSE, boxZoom = FALSE, keyboard = FALSE, zoomSnap = 0.1)) %>%
+  addProviderTiles("Esri.WorldImagery") %>%
+  addPolygons(layerId = ~as.character(id), color = "black", weight = 0.6, fillOpacity = 0.75) %>%
+  addPolygons(data = attribute_polygons %>% filter(id == selected_id) %>% st_transform(4326),
+              color = "#00FFFF", weight = 3, fill = FALSE, options = pathOptions(interactive = FALSE)) %>%
+  htmlwidgets::onRender("
+    function(el, x, data){
+      var map = this, ids = data.ids;
+      map.setMinZoom(map.getZoom()); map.setMaxZoom(map.getZoom()); // No zoom in or out
+      var legend = L.control({position: 'bottomright'});
+      legend.onAdd = function(){ return L.DomUtil.create('div', 'info legend'); };
+      legend.addTo(map);
+      function show(a){
+        var s = data.styles[a];
+        ids.forEach(function(id, i){
+          var layer = map.layerManager.getLayer('shape', id);
+          layer.setStyle({fillColor: s.colors[i]});
+          layer.unbindTooltip().bindTooltip(s.label + ': ' + s.values[i], {sticky: true});
+        });
+        legend.getContainer().innerHTML = '<b>' + s.label + '</b><br>' + [].concat(s.legend.colors).map(function(c, i){
+          return '<i style=\"background:' + c + ';width:14px;height:14px;display:inline-block;margin-right:6px;opacity:0.75\"></i>' + [].concat(s.legend.labels)[i];
+        }).join('<br>');
+      }
+      var list = L.control({position: 'topleft'});
+      list.onAdd = function(){
+        var select = L.DomUtil.create('select');
+        Object.keys(data.styles).forEach(function(a){ select.add(new Option(data.styles[a].label, a)); });
+        select.style.fontSize = '14px'; select.style.padding = '4px';
+        L.DomEvent.disableClickPropagation(select);
+        select.onchange = function(){ show(select.value); };
+        return select;
+      };
+      list.addTo(map);
+      show(Object.keys(data.styles)[0]);
+    }",
+    data = list(ids = as.character(attribute_polygons$id), styles = attribute_styles))
 ```
 
-```{r}
-#| label: fig-eFRI-attibut-vmerch
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-cap: "Merchantable volume per hectare"
-ggplot() +
-  geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
-  geom_sf(data = segmentation_smoothed_rmf_clip, aes(fill = VMERCH_HA)) + 
-  labs(fill = "Merchantable volume per hectare") +
-  scale_fill_continuous(palette = c("#D81B60", "#FFC107", "#004D40"),
-                        breaks = scales::pretty_breaks(n = 3)) +
-  coord_subset_rmf +
-  theme_bw() +
-  theme(legend.position = "bottom")
-```
+Smoothed automated stand delineations of the 5x5 km subset area of Romeo Malette Forest (whole polygons), colored by the attribute chosen in the list. The polygon outlined in cyan is the selected polygon of @tbl-eFRI-attribute-table.
+:::
+
+@tbl-eFRI-attribute-table shows the attribute table of these polygons, with the selected polygon first.
 
 ```{r}
-#| label: fig-eFRI-attibut-qmbdh
+#| label: tbl-eFRI-attribute-table
 #| echo: false
-#| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Quadratic mean diameter at breast height"
-ggplot() +
-  geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
-  geom_sf(data = segmentation_smoothed_rmf_clip, aes(fill = QMDBH)) + 
-  labs(fill = "Quadratic mean diameter at breast height") +
-  scale_fill_continuous(palette = c("#D81B60", "#FFC107", "#004D40"),
-                        breaks = scales::pretty_breaks(n = 3)) +
-  coord_subset_rmf +
-  theme_bw() +
-  theme(legend.position = "bottom")
-```
+#| tbl-cap: "Attribute table of the smoothed automated stand delineations of the 5x5 km subset area of Romeo Malette Forest (selected polygon first)."
+attribute_polygons %>%
+  st_drop_geometry() %>%
+  arrange(id != selected_id) -> attribute_table # Selected polygon first
 
-```{r}
-#| label: fig-eFRI-attibut-height
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-cap: "Height of forest stand based on median z_p95"
-ggplot() +
-  geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
-  geom_sf(data = segmentation_smoothed_rmf_clip, aes(fill = HEIGHT)) + 
-  labs(fill = "Height of forest stand based on median z_p95") +
-  scale_fill_continuous(palette = c("#D81B60", "#FFC107", "#004D40"),
-                        breaks = scales::pretty_breaks(n = 3)) +
-  coord_subset_rmf +
-  theme_bw() +
-  theme(legend.position = "bottom")
-```
-
-```{r}
-#| label: fig-eFRI-attibut-slope
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-cap: "Median slope"
-ggplot() +
-  geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
-  geom_sf(data = segmentation_smoothed_rmf_clip, aes(fill = SLOPE)) + 
-  labs(fill = "Median slope") +
-  scale_fill_continuous(palette = c("#D81B60", "#FFC107", "#004D40"),
-                        breaks = scales::pretty_breaks(n = 3)) +
-  coord_subset_rmf +
-  theme_bw() +
-  theme(legend.position = "bottom")
-```
-
-```{r}
-#| label: fig-eFRI-attibut-moisture
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-cap: "Soil moisture based on SAGA wetness index"
-ggplot() +
-  geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
-  geom_sf(data = segmentation_smoothed_rmf_clip, aes(fill = MOISTURE)) + 
-  labs(fill = "Soil moisture based on SAGA wetness index") +
-  scale_fill_continuous(palette = c("#D81B60", "#FFC107", "#004D40"),
-                        breaks = scales::pretty_breaks(n = 3)) +
-  coord_subset_rmf +
-  theme_bw() +
-  theme(legend.position = "bottom")
+attribute_table %>%
+  DT::datatable(rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE)) %>%
+  DT::formatRound(columns = names(which(sapply(attribute_table, function(x) is.double(x) && any(x %% 1 != 0, na.rm = TRUE)))),
+                  digits = 2)
 ```
 
 ## **2.1** Imputation results {-#attribute-table-results-imputation}
