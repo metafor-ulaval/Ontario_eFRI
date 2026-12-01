@@ -1148,15 +1148,16 @@ attribute_styles <- map(names(attribute_labels), function(a){
 #| echo: false
 #| message: false
 #| warning: false
+bbox_subset_area <- st_bbox(st_transform(subset_area_rmf, 4326)) # Map extent = subset area
+
 attribute_polygons %>%
   st_transform(4326) %>%
-  leaflet(width = "100%", height = 600,
+  leaflet(width = 650, height = 650, # Square map
           options = leafletOptions(zoomControl = FALSE, dragging = FALSE, scrollWheelZoom = FALSE, doubleClickZoom = FALSE,
-                                   touchZoom = FALSE, boxZoom = FALSE, keyboard = FALSE, zoomSnap = 0.1)) %>%
+                                   touchZoom = FALSE, boxZoom = FALSE, keyboard = FALSE, zoomSnap = 0)) %>%
+  fitBounds(bbox_subset_area[["xmin"]], bbox_subset_area[["ymin"]], bbox_subset_area[["xmax"]], bbox_subset_area[["ymax"]]) %>%
   addProviderTiles("Esri.WorldImagery") %>%
   addPolygons(layerId = ~as.character(id), color = "black", weight = 0.6, fillOpacity = 0.75) %>%
-  addPolygons(data = attribute_polygons %>% filter(id == selected_id) %>% st_transform(4326),
-              color = "#00FFFF", weight = 3, fill = FALSE, options = pathOptions(interactive = FALSE)) %>%
   htmlwidgets::onRender("
     function(el, x, data){
       var map = this, ids = data.ids;
@@ -1186,11 +1187,34 @@ attribute_polygons %>%
       };
       list.addTo(map);
       show(Object.keys(data.styles)[0]);
+
+      // Selection linked with the attribute table: click a polygon or a row
+      var selected = null;
+      function select(id){
+        if(selected) selected.setStyle({color: 'black', weight: 0.6});
+        selected = map.layerManager.getLayer('shape', id);
+        selected.setStyle({color: '#00FFFF', weight: 3}).bringToFront();
+      }
+      function showRow(id){ // Go to the page of the polygon in the table and highlight its row
+        var table = $('#attribute-table table').DataTable();
+        var row = table.rows().indexes().toArray().find(function(i){ return String(table.cell(i, 0).data()) === id; });
+        var position = table.rows({order: 'current', search: 'applied'}).indexes().toArray().indexOf(row);
+        if(position >= 0) table.page(Math.floor(position / table.page.len())).draw(false);
+        table.rows().nodes().to$().removeClass('selected');
+        $(table.row(row).node()).addClass('selected');
+      }
+      ids.forEach(function(id){
+        map.layerManager.getLayer('shape', id).on('click', function(){ select(id); showRow(id); });
+      });
+      $(document).on('click', '#attribute-table tbody tr', function(){
+        select(String($('#attribute-table table').DataTable().row(this).data()[0]));
+      });
+      select(data.selected);
     }",
-    data = list(ids = as.character(attribute_polygons$id), styles = attribute_styles))
+    data = list(ids = as.character(attribute_polygons$id), styles = attribute_styles, selected = as.character(selected_id)))
 ```
 
-Smoothed automated stand delineations of the 5x5 km subset area of Romeo Malette Forest (whole polygons), colored by the attribute chosen in the list. The polygon outlined in cyan is the selected polygon of @tbl-eFRI-attribute-table.
+Smoothed automated stand delineations of the 5x5 km subset area of Romeo Malette Forest (whole polygons), colored by the attribute chosen in the list. Click a polygon to select it (cyan) and see its row in @tbl-eFRI-attribute-table, or click a row of the table to see its polygon.
 :::
 
 @tbl-eFRI-attribute-table shows the attribute table of these polygons, with the selected polygon first.
@@ -1206,7 +1230,8 @@ attribute_polygons %>%
   arrange(id != selected_id) -> attribute_table # Selected polygon first
 
 attribute_table %>%
-  DT::datatable(rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE)) %>%
+  DT::datatable(rownames = FALSE, elementId = "attribute-table", selection = list(mode = "single", selected = 1),
+                options = list(pageLength = 10, scrollX = TRUE)) %>%
   DT::formatRound(columns = names(which(sapply(attribute_table, function(x) is.double(x) && any(x %% 1 != 0, na.rm = TRUE)))),
                   digits = 2)
 ```
