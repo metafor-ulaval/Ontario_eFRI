@@ -670,7 +670,8 @@ Most of the attributes are derived from external layers. The following layers we
 ggplot() +
   geom_spatraster_rgb(data = sat_forest*1.5) +
   geom_spatraster(data = landcover) +
-  scale_fill_discrete(na.translate = FALSE) +
+  scale_fill_discrete(na.translate = FALSE,
+                      guide = guide_legend(nrow = 6, title.position = "top")) + # Legend in 6 rows, title above
   coord_fmu +
   theme_bw() +
   labs(fill = "Landcover type") +
