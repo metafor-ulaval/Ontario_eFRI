@@ -208,7 +208,6 @@ window.Quarto = {
   <li><a href="#correspondence-structural-transition" id="toc-correspondence-structural-transition" class="nav-link" data-scroll-target="#correspondence-structural-transition"><strong>3.4</strong> Correspondence of stand boundaries with structural transitions</a></li>
   </ul></li>
   <li><a href="#final-polygon" id="toc-final-polygon" class="nav-link" data-scroll-target="#final-polygon"><strong>4</strong> Final polygon-based eFRI products and tools</a></li>
-  <li><a href="#additionnal-data" id="toc-additionnal-data" class="nav-link" data-scroll-target="#additionnal-data"><strong>5</strong> Additionnal data</a></li>
   </ul>
 </nav>
     </div>
@@ -264,7 +263,7 @@ window.Quarto = {
 </style>
 <section id="segmentation-results" class="level1 unnumbered">
 <h1 class="unnumbered"><strong>1</strong> Automated stand delineation</h1>
-<p>In this section and the <a href="#attribute-table-results">next one</a>, the “SPL only” segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the <a href="./data_and_method.html#Segmentation-generation">section 2.4 of Data and Methods</a>. For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization.</p>
+<p>For all examples in this section, the “SPL only” segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the <a href="./data_and_method.html#Segmentation-generation">section 2.4 of Data and Methods</a>. For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-subset-areas-polygons" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -284,7 +283,7 @@ Figure&nbsp;1. Ratio of the number of polygons of the smoothed automated stand d
 <div id="fig-study-area-subset-rmf" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-study-area-subset-rmf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="project_outputs_files/figure-html/fig-study-area-subset-rmf-1.png" class="img-fluid figure-img" width="672">
+<img src="project_outputs_files/figure-html/fig-study-area-subset-rmf-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-study-area-subset-rmf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2. Restricted area of 5x5 km in Romeo Malette Forest (seed 33).
@@ -298,7 +297,7 @@ Figure&nbsp;2. Restricted area of 5x5 km in Romeo Malette Forest (seed 33).
 <div id="fig-study-area-subset-ovf" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-study-area-subset-ovf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="project_outputs_files/figure-html/fig-study-area-subset-ovf-1.png" class="img-fluid figure-img" width="672">
+<img src="project_outputs_files/figure-html/fig-study-area-subset-ovf-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-study-area-subset-ovf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3. Restricted area of 5x5 km in Ottawa Valley Forest (seed 2).
@@ -560,7 +559,7 @@ Figure&nbsp;10. Automated stand delineations before (left) and after (right) smo
 <div id="fig-segmentation-masks" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-segmentation-masks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="project_outputs_files/figure-html/fig-segmentation-masks-1.png" class="img-fluid figure-img" width="672">
+<img src="project_outputs_files/figure-html/fig-segmentation-masks-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-masks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;11. Mask used where segmentation is not performed.
@@ -575,7 +574,7 @@ Figure&nbsp;11. Mask used where segmentation is not performed.
 <div id="fig-segmentation-masks-applied" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-segmentation-masks-applied-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="project_outputs_files/figure-html/fig-segmentation-masks-applied-1.png" class="img-fluid figure-img" width="672">
+<img src="project_outputs_files/figure-html/fig-segmentation-masks-applied-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-masks-applied-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;12. Resulting polygon after the masks applications.
@@ -842,20 +841,8 @@ Figure&nbsp;20. Performance of automated stand delineations in improving corresp
 <section id="final-polygon" class="level1 unnumbered">
 <h1 class="unnumbered"><strong>4</strong> Final polygon-based eFRI products and tools</h1>
 <p>The final polygon-based eFRI products developed through the project are available below for both Forest Management Units. The datasets include the automated stand delineations and associated polygon-level forest attributes. An interactive application is also provided to facilitate visualization and exploration of the project outputs.</p>
-<p><a href="téléchargement du produit final">Romeo Malette Forest</a></p>
-<ul>
-<li>éventuellement métadonnées / description des champs.</li>
-</ul>
-<p><a href="téléchargement du produit final">Ottawa Valley Forest</a></p>
-<ul>
-<li>métadonnées / description des champs.</li>
-</ul>
-</section>
-<section id="additionnal-data" class="level1 unnumbered">
-<h1 class="unnumbered"><strong>5</strong> Additionnal data</h1>
-<ul>
-<li>Que mettre comme ducmentation technique?</li>
-</ul>
+<p><a href="https://github.com/metafor-ulaval/Ontario_eFRI/releases/download/v1.0/automated_stand_segmentation_RMF.gpkg">Romeo Malette Forest</a></p>
+<p><a href="https://github.com/metafor-ulaval/Ontario_eFRI/releases/download/v1.0/automated_stand_segmentation_OVF.gpkg">Ottawa Valley Forest</a></p>
 
 
 </section>

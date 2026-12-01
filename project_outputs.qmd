@@ -529,7 +529,7 @@ visualisation_figure <- function(sector){
 ```
 
 # **1** Automated stand delineation {-#segmentation-results}
-In this section and the [next one](#attribute-table-results), the "SPL only" segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the [section 2.4 of Data and Methods](data_and_method.qmd#Segmentation-generation). For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization.
+For all examples in this section, the "SPL only" segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the [section 2.4 of Data and Methods](data_and_method.qmd#Segmentation-generation). For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization.
 
 ```{r}
 #| label: fig-subset-areas-polygons
@@ -573,6 +573,8 @@ subset_areas_counts %>%
 
 ```{r}
 #| label: fig-study-area-subset-rmf
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -588,6 +590,8 @@ ggplot() +
 
 ```{r}
 #| label: fig-study-area-subset-ovf
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -1053,6 +1057,8 @@ An additional data that can be used in automated stand delineation are masks whe
 
 ```{r}
 #| label: fig-segmentation-masks
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -1072,6 +1078,8 @@ Here is the resulting automated stand delineation when the masks are considered.
 
 ```{r}
 #| label: fig-segmentation-masks-applied
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false

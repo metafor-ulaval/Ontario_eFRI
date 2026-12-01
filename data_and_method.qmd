@@ -600,6 +600,8 @@ The next three figures represent the metrics used in the "SPL only" model, which
  
 ```{r}
 #| label: fig-segmentation-data-1
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -625,6 +627,8 @@ z_p95
 
 ```{r}
 #| label: fig-segmentation-data-2
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -635,6 +639,8 @@ z_above2
 
 ```{r}
 #| label: fig-segmentation-data-3
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -654,6 +660,8 @@ Most of the attributes are derived from external layers. The following layers we
 
 ```{r}
 #| label: fig-eFRI-attibute-table-data-1
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -677,6 +685,8 @@ The forest age provides a 30-m resolution forest age map of Canada (2022 as refe
  
 ```{r}
 #| label: fig-eFRI-attibute-table-data-2
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -697,6 +707,8 @@ The forest fire and harvest layers maps the year of greatest disturbance for eac
 
 ```{r}
 #| label: fig-eFRI-attibute-table-data-3
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -715,6 +727,8 @@ ggplot() +
   
 ```{r}
 #| label: fig-eFRI-attibute-table-data-4
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -735,6 +749,8 @@ The four following layers come from [...]
 
 ```{r}
 #| label: fig-eFRI-attibute-table-data-5
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -753,6 +769,8 @@ ggplot() +
 
 ```{r}
 #| label: fig-eFRI-attibute-table-data-6
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -771,6 +789,8 @@ ggplot() +
 
 ```{r}
 #| label: fig-eFRI-attibute-table-data-7
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -789,6 +809,8 @@ ggplot() +
 
 ```{r}
 #| label: fig-eFRI-attibute-table-data-8
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -863,7 +885,7 @@ Here are listed the extracted attributes that lies for each polygons of automate
 
 Some attributes can't be directly extracted from a raster layer containing the information. For example, there is still no layer describing tree species across Ontario. For this task, [k-nearest neighbor (kNN) imputation](https://www.sciencedirect.com/science/article/pii/S0034425721001954?via%3Dihub) can be used to infer what would be some attributes. This widely used method use similarity between variables from two different datasets. In order to fill a missing data, the algorithm identifies the k most similar observations based on distance of common variables. The missing values are then estimated using the corresponding values from these neighbors, often by taking their mean (for numerical variables) or mode (for categorical variables).
 
-To identify the most suitable metrics for kNN imputation, a performance analysis was conducted using all possible combinations of five uncorrelated metrics. The combinaison with the highest accuracy was retain as the one using the best metrics. This analysis was done for each variable being imputed and each forest. This analysis evaluated, for each combination, how accurately the imputed values matched the observed values of the photo-interpreted forest inventory polygons. First of all, polygons intersecting a fire or a harvest whose year falls between the year of photo-interpretation and the year of LiDAR acquisition were removed. Indeed the photo-intepreted polygons no longer describe what the LiDAR metrics saw. Secondly, only forested polygon were retain by applying four filters. The polygons where column "POLYTYPE" was "FOR" were retain, where the proportion forested was higher than 50 % based on [landcover raster](https://opendata.rcmrd.org/documents/7aa998fdf100434da27a41f1c637382c/about), where the z_p95 was higher or equal than 5 m and where pz_above2 was higher or equal than 0,5. Finally, to filter correlated metrics, clustering was performed with of a threshold of 0,8. For every metric of a cluster, a one-way ANOVA was run with the imputed variable in order to keep the metric with the highest F-value inside each cluster. Depending of the variable being imputed, 7865 or 9633 combinations of five metrics were tested. Therefore, the optimal combination of metrics depends on the specific variable being imputed. In addition, for each of these 5 metrics, the X and Y coordinates of polygon centroid have been used for the imputation.
+To identify the most suitable metrics for kNN imputation, a performance analysis was conducted using all possible combinations of five uncorrelated metrics. The combinaison with the highest accuracy was retain as the one using the best metrics. This analysis was done for each variable being imputed and each forest. This analysis evaluated, for each combination, how accurately the imputed values matched the observed values of the photo-interpreted forest inventory polygons. First of all, polygons intersecting a fire or a harvest whose year falls between the year of photo-interpretation and the year of LiDAR acquisition were removed. Indeed the photo-intepreted polygons no longer describe what the LiDAR metrics saw. Secondly, only forested polygon were retain by applying four filters. The polygons where column "POLYTYPE" was "FOR" were retain, where the proportion forested was higher than 50 % based on landcover raster, where the z_p95 was higher or equal than 5 m and where pz_above2 was higher or equal than 0,5. Finally, to filter correlated metrics, clustering was performed with of a threshold of 0,8. For every metric of a cluster, a one-way ANOVA was run with the imputed variable in order to keep the metric with the highest F-value inside each cluster. Depending of the variable being imputed, 7865 or 9633 combinations of five metrics were tested. Therefore, the optimal combination of metrics depends on the specific variable being imputed. In addition, for each of these 5 metrics, the X and Y coordinates of polygon centroid have been used for the imputation.
 
 # **4** Performance assessment {-#performance-assessment} 
 In an inventory setting, useful delineations should produce units that are internally homogeneous with respect to key forest attributes, distinct from neighbouring units, and delimited in ways that correspond to real structural changes across the landscape. Existing studies have shown that remotely sensed segmentation can generate relatively homogeneous units, but fewer have evaluated these complementary properties together, particularly in direct comparison with conventional photo-interpreted forest inventory maps. 

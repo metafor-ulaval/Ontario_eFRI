@@ -144,6 +144,8 @@ Romeo Malette Forest is the forest management unit used for parameter optimizati
 
 ```{r}
 #| label: fig-base-data-1
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -188,6 +190,8 @@ To position these areas, only actual forest stands (POLYTYPE == "FOR") from phot
 
 ```{r}
 #| label: fig-base-data-2
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -215,6 +219,8 @@ A 500 m buffer followed by a inner 500 m buffer enabled the merging of adjacent 
 
 ```{r}
 #| label: fig-base-data-3
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -239,6 +245,8 @@ A final inner buffer of approximately 7 km was used to produce final polygons th
 
 ```{r}
 #| label: fig-base-data-4
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -263,6 +271,8 @@ The first area was placed randomly, and then the remaining 9 areas were iterativ
 
 ```{r}
 #| label: fig-base-data-5
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -324,6 +334,8 @@ For each area, only actual forest stands (POLYTYPE == "FOR") were used for segme
 
 ```{r}
 #| label: fig-base-data-6
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -389,6 +401,8 @@ The "SPL only" model was used for segmentation parameterization. Theses metrics 
 
 ```{r}
 #| label: fig-base-data-7
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -420,6 +434,8 @@ z_p95
 
 ```{r}
 #| label: fig-base-data-8
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -430,6 +446,8 @@ z_above2
 
 ```{r}
 #| label: fig-base-data-9
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -466,7 +484,7 @@ The assumption underlying this analysis is that automated stand delineations sho
 \newpage
 # **6** Results {-#results}
 
-The results presented here are, as mentioned before, for Romeo Malette Forest with the "SPL only" model. The SMAPE threshold is 0.1, which represents approximately 10% variation in polygon density. All sets of parameters that produced SMAPE values outside the range of -0.1 to 0.1 were excluded. 
+The results presented here are for Romeo Malette Forest with the "SPL only" model. The SMAPE threshold is 0.1, which represents approximately 10% variation in polygon density. All sets of parameters that produced SMAPE values outside the range of -0.1 to 0.1 were excluded. 
 
 ```{r}
 #| label: fig-1
@@ -667,6 +685,8 @@ bind_rows(tibble(value = polygon_forest_shape_index_raster, type = "fri"),
 
 ```{r}
 #| label: fig-segmentation-2
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -681,6 +701,8 @@ ggplot() +
 
 ```{r}
 #| label: fig-segmentation-3
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -695,6 +717,8 @@ ggplot() +
 
 ```{r}
 #| label: fig-segmentation-4
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -709,6 +733,8 @@ ggplot() +
 
 ```{r}
 #| label: fig-segmentation-5
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
@@ -731,6 +757,8 @@ area_data_frame %>%
 
 ```{r}
 #| label: fig-segmentation-6
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
 #| echo: false
 #| results: hide
 #| message: false
