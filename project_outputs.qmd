@@ -339,6 +339,10 @@ imputation_results %>%
 list(subset_areas_rmf, subset_areas_ovf) %>% # Different UTM zones, so the geometry is dropped before binding
   map_dfr(st_drop_geometry) %>%
   select(Forest, seed, n_segmentation, n_forest) -> subset_areas_counts
+
+# Percentage of the subset areas of each forest with fewer automated polygons, and within x1.25 of the photo-interpreted polygons (used in the text)
+with(subset_areas_counts, tapply(n_segmentation < n_forest, Forest, mean) * 100) -> pct_fewer
+with(subset_areas_counts, tapply(between(n_segmentation / n_forest, 1 / 1.25, 1.25), Forest, mean) * 100) -> pct_within_25
 ```
 
 ```{r}
@@ -561,7 +565,8 @@ subset_areas_counts %>%
   geom_text(data = data.frame(x = c(-Inf, Inf), label = c("times fewer", "times more"), hjust = c(0, 1)),
             aes(x = x, y = -Inf, label = label, hjust = hjust),
             vjust = 3.4, size = 3.2, color = "grey30", inherit.aes = FALSE) + # Under both ends of the x-axis of each facet
-  facet_wrap(~Forest, scales = "free") +
+  facet_wrap(~Forest, scales = "free",
+             labeller = as_labeller(c(RMF = "Romeo Malette Forest", OVF = "Ottawa Valley Forest"))) + # Whole forest names in the panel titles
   scale_x_continuous(breaks = fold_breaks, labels = fold_labels, expand = expansion(mult = 0.05)) +
   scale_y_continuous(labels = scales::percent) +
   coord_cartesian(clip = "off") + # Draw the end labels outside the panels
@@ -570,6 +575,8 @@ subset_areas_counts %>%
   theme_bw() +
   theme(axis.title.x = element_text(margin = margin(t = 22)))
 ```
+
+@fig-subset-areas-polygons compares the number of polygons of the smoothed automated stand delineations with the number of photo-interpreted forest inventory polygons in each random subset area. In Romeo Malette Forest, all subset areas are within a factor of two, and `r round(pct_within_25["RMF"])`% of them are within ×1.25 of the photo-interpreted polygons. The automated delineations tend to produce slightly fewer polygons (`r round(pct_fewer["RMF"])`% of the subset areas), as for the whole Forest Management Unit. In Ottawa Valley Forest, the difference is more variable: only `r round(pct_within_25["OVF"])`% of the subset areas are within ×1.25 and most of them also have fewer automated polygons (`r round(pct_fewer["OVF"])`%), but the distribution has a long tail on the right: a few subset areas have up to 16 times more automated polygons than photo-interpreted polygons.
 
 ```{r}
 #| label: fig-study-area-subset-rmf
@@ -1096,11 +1103,7 @@ ggplot() +
 # **2** Example of the final attributed polygon dataset {-#attribute-table-results}
 In addition to producing automated stand delineations, the project generated attributed polygon datasets intended to support forest inventory applications. Each polygon is associated with forest attributes obtained directly from available geospatial datasets or estimated using the procedures described in the Data and Methods section.
 
-@fig-eFRI-attribute-map and @tbl-eFRI-attribute-table illustrate the structure of the final dataset for an example stand.
-*Tes exemples de valeurs par polygone avec palette couleur
-•	Une capture d'écran ArcGIS/QGIS avec le produit polygonal.
-•	Un polygone sélectionné.
-•	Sa table attributaire visible.
+@fig-eFRI-attribute-map and @tbl-eFRI-attribute-table shows the smoothed automated stand delineations and the structure of the 5x5 km subset area of Romeo Malette Forest. Choose an attribute in the list at the top of the map, and hover a polygon to read its value.
 
 ```{r}
 #| label: attribute-data
@@ -1147,8 +1150,6 @@ attribute_styles <- map(names(attribute_labels), function(a){
 }) %>%
   setNames(names(attribute_labels))
 ```
-
-@fig-eFRI-attribute-map shows the smoothed automated stand delineations of the 5x5 km subset area of Romeo Malette Forest. Choose an attribute in the list at the top of the map, and hover a polygon to read its value.
 
 ::: {#fig-eFRI-attribute-map}
 ```{r}

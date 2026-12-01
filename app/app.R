@@ -228,9 +228,8 @@ server <- function(input, output, session) {
 
     leafletProxy("map_draw_module-map") %>%
       fitBounds(bbox[["xmin"]], bbox[["ymin"]], bbox[["xmax"]], bbox[["ymax"]]) %>%
-      clearGroup("ctg") %>%
       addPolygons(data = ctg_clean,
-                  group = "ctg",
+                  layerId = "ctg", # Replaces the ctg of the previous forest
                   color = "white",
                   weight = 2,
                   fillOpacity = 0,
@@ -483,6 +482,8 @@ server <- function(input, output, session) {
   })
 
   # 🟠 Add Segmentation to map 🟠
+  segmentation_ids <- reactiveVal(character(0)) # layerId of the segmentation polygons on the map
+
   observeEvent(input$add_segmentation, {
 
     data_file <- paste0(segmentation_wd_reactive(), "/data.gpkg")
@@ -503,16 +504,21 @@ server <- function(input, output, session) {
 
     bbox <- st_bbox(segmentation)
 
+    # The polygons get a layerId, not a group : the draw toolbar can delete the polygons of a group, even with pmIgnore
+    ids <- paste0("segmentation_", seq_len(nrow(segmentation)))
+
     leafletProxy("map_draw_module-map") %>%
       fitBounds(bbox[["xmin"]], bbox[["ymin"]], bbox[["xmax"]], bbox[["ymax"]]) %>%
-      clearGroup("segmentation") %>%
+      removeShape(segmentation_ids()) %>% # Segmentation added before
       addPolygons(data = segmentation,
-                  group = "segmentation",
+                  layerId = ids,
                   fillOpacity = 0.05,
                   color = "red",
                   weight = 1,
                   popup = popup_text,
                   options = pathOptions(pmIgnore = TRUE)) # Not editable with the draw toolbar
+
+    segmentation_ids(ids)
   })
 }
 
