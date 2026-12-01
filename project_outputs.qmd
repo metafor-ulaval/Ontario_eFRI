@@ -533,7 +533,43 @@ visualisation_figure <- function(sector){
 ```
 
 # **1** Automated stand delineation {-#segmentation-results}
-For all examples in this section, the "SPL only" segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the [section 2.4 of Data and Methods](data_and_method.qmd#Segmentation-generation). For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization.
+For all examples in this section, the "SPL only" segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the [section 2.4 of Data and Methods](data_and_method.qmd#Segmentation-generation). For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization. The subset area shown is one of the random subset areas placed inside each Forest Management Unit.
+
+```{r}
+#| label: fig-study-area-subset-rmf
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
+#| echo: false
+#| results: hide
+#| message: false
+#| warning: false
+#| fig-cap: !expr paste0("Subset area of 5x5 km in Romeo Malette Forest (seed ", subset_area_rmf$seed, ").")
+ggplot() +
+  geom_spatraster_rgb(data = sat_rmf*1.5) +
+  geom_sf(data = rmf, color = "#FEFE62", fill = NA, lwd = 1) +
+  geom_sf(data = subset_area_rmf, color = "red", fill = NA, lwd = 1) +
+  coord_fmu_rmf +
+  theme_bw()
+```
+
+```{r}
+#| label: fig-study-area-subset-ovf
+#| out-width: "100%" # As wide as the before/after sliders
+#| fig-dpi: 200 # Sharp when enlarged
+#| echo: false
+#| results: hide
+#| message: false
+#| warning: false
+#| fig-cap: !expr paste0("Subset area of 5x5 km in Ottawa Valley Forest (seed ", subset_area_ovf$seed, ").")
+ggplot() +
+  geom_spatraster_rgb(data = sat_ovf*1.5) +
+  geom_sf(data = ovf, color = "#FEFE62", fill = NA, lwd = 1) +
+  geom_sf(data = subset_area_ovf, color = "red", fill = NA, lwd = 1) +
+  coord_fmu_ovf +
+  theme_bw()
+```
+
+Furthermore, a total of `r n_subset_areas` different subset areas were randomly placed to see how the automated stand delineation differs from the photo-interpreted polygon density. @fig-subset-areas-polygons compares the number of polygons of the smoothed automated stand delineations with the number of photo-interpreted forest inventory polygons in each random subset area. In Romeo Malette Forest, all subset areas are within a factor of two, and `r round(pct_within_25["RMF"])`% of them are within ×1.25 of the photo-interpreted polygons. The automated delineations tend to produce slightly fewer polygons (`r round(pct_fewer["RMF"])`% of the subset areas), as for the whole Forest Management Unit. In Ottawa Valley Forest, the difference is more variable: only `r round(pct_within_25["OVF"])`% of the subset areas are within ×1.25 and most of them also have fewer automated polygons (`r round(pct_fewer["OVF"])`%), but the distribution has a long tail on the right: a few subset areas have up to 16 times more automated polygons than photo-interpreted polygons.
 
 ```{r}
 #| label: fig-subset-areas-polygons
@@ -574,42 +610,6 @@ subset_areas_counts %>%
        y = "Proportion of subset areas") +
   theme_bw() +
   theme(axis.title.x = element_text(margin = margin(t = 22)))
-```
-
-@fig-subset-areas-polygons compares the number of polygons of the smoothed automated stand delineations with the number of photo-interpreted forest inventory polygons in each random subset area. In Romeo Malette Forest, all subset areas are within a factor of two, and `r round(pct_within_25["RMF"])`% of them are within ×1.25 of the photo-interpreted polygons. The automated delineations tend to produce slightly fewer polygons (`r round(pct_fewer["RMF"])`% of the subset areas), as for the whole Forest Management Unit. In Ottawa Valley Forest, the difference is more variable: only `r round(pct_within_25["OVF"])`% of the subset areas are within ×1.25 and most of them also have fewer automated polygons (`r round(pct_fewer["OVF"])`%), but the distribution has a long tail on the right: a few subset areas have up to 16 times more automated polygons than photo-interpreted polygons.
-
-```{r}
-#| label: fig-study-area-subset-rmf
-#| out-width: "100%" # As wide as the before/after sliders
-#| fig-dpi: 200 # Sharp when enlarged
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-cap: !expr paste0("Restricted area of 5x5 km in Romeo Malette Forest (seed ", subset_area_rmf$seed, ").")
-ggplot() +
-  geom_spatraster_rgb(data = sat_rmf*1.5) +
-  geom_sf(data = rmf, color = "#FEFE62", fill = NA, lwd = 1) +
-  geom_sf(data = subset_area_rmf, color = "red", fill = NA, lwd = 1) +
-  coord_fmu_rmf +
-  theme_bw()
-```
-
-```{r}
-#| label: fig-study-area-subset-ovf
-#| out-width: "100%" # As wide as the before/after sliders
-#| fig-dpi: 200 # Sharp when enlarged
-#| echo: false
-#| results: hide
-#| message: false
-#| warning: false
-#| fig-cap: !expr paste0("Restricted area of 5x5 km in Ottawa Valley Forest (seed ", subset_area_ovf$seed, ").")
-ggplot() +
-  geom_spatraster_rgb(data = sat_ovf*1.5) +
-  geom_sf(data = ovf, color = "#FEFE62", fill = NA, lwd = 1) +
-  geom_sf(data = subset_area_ovf, color = "red", fill = NA, lwd = 1) +
-  coord_fmu_ovf +
-  theme_bw()
 ```
 
 ## **1.1**	Delineation products at the Forest Management Unit scale {-#segmentation-results-fmu}

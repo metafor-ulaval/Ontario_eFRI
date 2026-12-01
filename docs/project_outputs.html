@@ -263,22 +263,7 @@ window.Quarto = {
 </style>
 <section id="segmentation-results" class="level1 unnumbered">
 <h1 class="unnumbered"><strong>1</strong> Automated stand delineation</h1>
-<p>For all examples in this section, the “SPL only” segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the <a href="./data_and_method.html#Segmentation-generation">section 2.4 of Data and Methods</a>. For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization.</p>
-<div class="cell">
-<div class="cell-output-display">
-<div id="fig-subset-areas-polygons" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-subset-areas-polygons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="project_outputs_files/figure-html/fig-subset-areas-polygons-1.png" class="img-fluid figure-img" width="960">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-subset-areas-polygons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1. Ratio of the number of polygons of the smoothed automated stand delineations to the number of photo-interpreted forest inventory polygons in 100 random subset areas of 5x5 km (log scale, 1 = same number of polygons).
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p><a href="#fig-subset-areas-polygons" class="quarto-xref">Figure&nbsp;1</a> compares the number of polygons of the smoothed automated stand delineations with the number of photo-interpreted forest inventory polygons in each random subset area. In Romeo Malette Forest, all subset areas are within a factor of two, and 70% of them are within ×1.25 of the photo-interpreted polygons. The automated delineations tend to produce slightly fewer polygons (72% of the subset areas), as for the whole Forest Management Unit. In Ottawa Valley Forest, the difference is more variable: only 37% of the subset areas are within ×1.25 and most of them also have fewer automated polygons (69%), but the distribution has a long tail on the right: a few subset areas have up to 16 times more automated polygons than photo-interpreted polygons.</p>
+<p>For all examples in this section, the “SPL only” segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the <a href="./data_and_method.html#Segmentation-generation">section 2.4 of Data and Methods</a>. For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization. The subset area shown is one of the random subset areas placed inside each Forest Management Unit.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-study-area-subset-rmf" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -287,7 +272,7 @@ Figure&nbsp;1. Ratio of the number of polygons of the smoothed automated stand d
 <img src="project_outputs_files/figure-html/fig-study-area-subset-rmf-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-study-area-subset-rmf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2. Restricted area of 5x5 km in Romeo Malette Forest (seed 33).
+Figure&nbsp;1. Subset area of 5x5 km in Romeo Malette Forest (seed 33).
 </figcaption>
 </figure>
 </div>
@@ -301,7 +286,22 @@ Figure&nbsp;2. Restricted area of 5x5 km in Romeo Malette Forest (seed 33).
 <img src="project_outputs_files/figure-html/fig-study-area-subset-ovf-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-study-area-subset-ovf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3. Restricted area of 5x5 km in Ottawa Valley Forest (seed 2).
+Figure&nbsp;2. Subset area of 5x5 km in Ottawa Valley Forest (seed 2).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Furthermore, a total of 100 different subset areas were randomly placed to see how the automated stand delineation differs from the photo-interpreted polygon density. <a href="#fig-subset-areas-polygons" class="quarto-xref">Figure&nbsp;3</a> compares the number of polygons of the smoothed automated stand delineations with the number of photo-interpreted forest inventory polygons in each random subset area. In Romeo Malette Forest, all subset areas are within a factor of two, and 70% of them are within ×1.25 of the photo-interpreted polygons. The automated delineations tend to produce slightly fewer polygons (72% of the subset areas), as for the whole Forest Management Unit. In Ottawa Valley Forest, the difference is more variable: only 37% of the subset areas are within ×1.25 and most of them also have fewer automated polygons (69%), but the distribution has a long tail on the right: a few subset areas have up to 16 times more automated polygons than photo-interpreted polygons.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-subset-areas-polygons" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-subset-areas-polygons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="project_outputs_files/figure-html/fig-subset-areas-polygons-1.png" class="img-fluid figure-img" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-subset-areas-polygons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3. Ratio of the number of polygons of the smoothed automated stand delineations to the number of photo-interpreted forest inventory polygons in 100 random subset areas of 5x5 km (log scale, 1 = same number of polygons).
 </figcaption>
 </figure>
 </div>
