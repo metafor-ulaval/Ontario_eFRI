@@ -1569,12 +1569,4 @@ The final polygon-based eFRI products developed through the project are availabl
 
 [Romeo Malette Forest](téléchargement du produit final)
 
- * éventuellement métadonnées / description des champs.
-
 [Ottawa Valley Forest](téléchargement du produit final)
-
- * métadonnées / description des champs.
-
-# **5** Additionnal data {-#additionnal-data}
-
--	Que mettre comme ducmentation technique?
