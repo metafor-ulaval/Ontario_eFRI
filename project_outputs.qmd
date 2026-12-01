@@ -1152,9 +1152,10 @@ bbox_subset_area <- st_bbox(st_transform(subset_area_rmf, 4326)) # Map extent = 
 
 attribute_polygons %>%
   st_transform(4326) %>%
-  leaflet(width = 650, height = 650, # Square map
+  leaflet(elementId = "attribute-map",
           options = leafletOptions(zoomControl = FALSE, dragging = FALSE, scrollWheelZoom = FALSE, doubleClickZoom = FALSE,
                                    touchZoom = FALSE, boxZoom = FALSE, keyboard = FALSE, zoomSnap = 0)) %>%
+  htmlwidgets::prependContent(htmltools::tags$style("#attribute-map { height: auto !important; aspect-ratio: 1; }")) %>% # Square map, as wide as the page
   fitBounds(bbox_subset_area[["xmin"]], bbox_subset_area[["ymin"]], bbox_subset_area[["xmax"]], bbox_subset_area[["ymax"]]) %>%
   addProviderTiles("Esri.WorldImagery") %>%
   addPolygons(layerId = ~as.character(id), color = "black", weight = 0.6, fillOpacity = 0.75) %>%
@@ -1178,12 +1179,19 @@ attribute_polygons %>%
       }
       var list = L.control({position: 'topleft'});
       list.onAdd = function(){
-        var select = L.DomUtil.create('select');
+        var box = L.DomUtil.create('div', 'info'); // Attribute list and opacity slider
+        var select = L.DomUtil.create('select', '', box);
         Object.keys(data.styles).forEach(function(a){ select.add(new Option(data.styles[a].label, a)); });
-        select.style.fontSize = '14px'; select.style.padding = '4px';
-        L.DomEvent.disableClickPropagation(select);
+        select.style.fontSize = '14px'; select.style.padding = '4px'; select.style.display = 'block';
         select.onchange = function(){ show(select.value); };
-        return select;
+        box.insertAdjacentHTML('beforeend', 'Polygon opacity ');
+        var slider = L.DomUtil.create('input', '', box);
+        slider.type = 'range'; slider.min = 0; slider.max = 1; slider.step = 0.05; slider.value = 0.75;
+        slider.oninput = function(){
+          ids.forEach(function(id){ map.layerManager.getLayer('shape', id).setStyle({fillOpacity: slider.value}); });
+        };
+        L.DomEvent.disableClickPropagation(box);
+        return box;
       };
       list.addTo(map);
       show(Object.keys(data.styles)[0]);
@@ -1207,9 +1215,11 @@ attribute_polygons %>%
         map.layerManager.getLayer('shape', id).on('click', function(){ select(id); showRow(id); });
       });
       $(document).on('click', '#attribute-table tbody tr', function(){
-        select(String($('#attribute-table table').DataTable().row(this).data()[0]));
+        var id = String($('#attribute-table table').DataTable().row(this).data()[0]);
+        select(id); showRow(id);
       });
       select(data.selected);
+      setTimeout(function(){ showRow(data.selected); }, 0); // After the table is drawn
     }",
     data = list(ids = as.character(attribute_polygons$id), styles = attribute_styles, selected = as.character(selected_id)))
 ```
@@ -1230,7 +1240,7 @@ attribute_polygons %>%
   arrange(id != selected_id) -> attribute_table # Selected polygon first
 
 attribute_table %>%
-  DT::datatable(rownames = FALSE, elementId = "attribute-table", selection = list(mode = "single", selected = 1),
+  DT::datatable(rownames = FALSE, elementId = "attribute-table", selection = "none", # Row highlight is done by the map
                 options = list(pageLength = 10, scrollX = TRUE)) %>%
   DT::formatRound(columns = names(which(sapply(attribute_table, function(x) is.double(x) && any(x %% 1 != 0, na.rm = TRUE)))),
                   digits = 2)
