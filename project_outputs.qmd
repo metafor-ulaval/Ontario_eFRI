@@ -1567,6 +1567,6 @@ Overall, the three criteria lead to consistent conclusions. Automated stand deli
 # **4** Final polygon-based eFRI products and tools {-#final-polygon}
 The final polygon-based eFRI products developed through the project are available below for both Forest Management Units. The datasets include the automated stand delineations and associated polygon-level forest attributes. An interactive application is also provided to facilitate visualization and exploration of the project outputs.
 
-[Romeo Malette Forest](téléchargement du produit final)
+[Romeo Malette Forest](https://github.com/metafor-ulaval/Ontario_eFRI/releases/download/v1.0/automated_stand_segmentation_RMF.gpkg)
 
-[Ottawa Valley Forest](téléchargement du produit final)
+[Ottawa Valley Forest](https://github.com/metafor-ulaval/Ontario_eFRI/releases/download/v1.0/automated_stand_segmentation_OVF.gpkg)
