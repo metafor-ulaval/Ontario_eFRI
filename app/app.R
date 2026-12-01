@@ -162,19 +162,38 @@ server <- function(input, output, session) {
   }
 
   # 🟢 Map initialisation 🟢
+  # Only polygons and rectangles can be drawn (they are the subset area)
   callModule(mapedit::editMod,
              id = "map_draw_module",
              leafmap = leaflet() %>% addProviderTiles("Esri.WorldImagery", group = "Satellite"),
+             editorOptions = list(toolbarOptions = list(drawMarker = FALSE, drawPolyline = FALSE, drawCircle = FALSE, cutPolygon = FALSE)),
              sf = TRUE,
              record = FALSE)
 
   # 🟠 Subset area : the polygons drawn on the map 🟠
-  # Read from the draw toolbar (all the features on the map), not from the value returned by editMod, which keeps failing
-  # ("should be of type 'Feature'") once some polygons are edited or deleted
+  # Kept here from the events of the draw toolbar, by id of the drawn polygon, instead of the value returned by editMod,
+  # which does not follow the edits and keeps failing ("should be of type 'Feature'") after some deletions
+  drawn_features <- reactiveVal(list())
+
+  set_drawn_feature <- function(feature, new) {
+    features <- drawn_features()
+    id <- as.character(feature$properties$`_leaflet_id`)
+    if (new || id %in% names(features)) features[[id]] <- feature # An edit only replaces a drawn polygon
+    drawn_features(features)
+  }
+
+  observeEvent(input[["map_draw_module-map_draw_new_feature"]], set_drawn_feature(input[["map_draw_module-map_draw_new_feature"]], new = TRUE))
+  observeEvent(input[["map_draw_module-map_draw_edited_features"]], set_drawn_feature(input[["map_draw_module-map_draw_edited_features"]], new = FALSE))
+
+  observeEvent(input[["map_draw_module-map_draw_deleted_features"]], {
+    features <- drawn_features()
+    features[[as.character(input[["map_draw_module-map_draw_deleted_features"]]$properties$`_leaflet_id`)]] <- NULL
+    drawn_features(features)
+  })
+
   drawn_area_reactive <- reactive({
-    features <- Filter(function(x) identical(x$type, "Feature"), input[["map_draw_module-map_draw_all_features"]]$features)
-    if (length(features) == 0) return(NULL)
-    st_read(jsonlite::toJSON(list(type = "FeatureCollection", features = features), auto_unbox = TRUE, digits = NA), quiet = TRUE)
+    if (length(drawn_features()) == 0) return(NULL)
+    st_read(jsonlite::toJSON(list(type = "FeatureCollection", features = unname(drawn_features())), auto_unbox = TRUE, digits = NA), quiet = TRUE)
   })
 
   # 🟣 Forest list 🟣
@@ -214,7 +233,8 @@ server <- function(input, output, session) {
                   group = "ctg",
                   color = "white",
                   weight = 2,
-                  fillOpacity = 0)
+                  fillOpacity = 0,
+                  options = pathOptions(pmIgnore = TRUE)) # Not editable with the draw toolbar
 
   })
 
@@ -491,7 +511,8 @@ server <- function(input, output, session) {
                   fillOpacity = 0.05,
                   color = "red",
                   weight = 1,
-                  popup = popup_text)
+                  popup = popup_text,
+                  options = pathOptions(pmIgnore = TRUE)) # Not editable with the draw toolbar
   })
 }
 
