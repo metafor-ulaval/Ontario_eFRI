@@ -63,8 +63,8 @@ segmentation_results_dir <- paste0(dir_grm, "/results") # best_parameters_all.rd
 imputation_dir <- dir_imputation # Imputation results (imputation_validation.R)
 metrics_dir <- dir_metrics_cleaned # Metrics of each forest (dendro, lidar, other, sentinel2)
 segmentation_dir <- dir_segmentation # Segmentation models, one folder per forest and model
-statistics_dir <- paste0(dir_statistics, "/00_archive/results_old") # Performance assessment results with the old model names (model_B, model_F, model_G)
-random_forest_dir <- paste0(dir_random_forest, "/00_archive/results_old") # Random forest predictions of the validation areas (vmb_ha, dens, zq90)
+statistics_dir <- dir_statistics # Performance assessment results (statistics.R)
+random_forest_dir <- dir_random_forest # <forest>/random_forest/<variable> predictions and <forest>/metrics/zq90.tif
 summary_metrics <- c("vmerch_ha", "qmdbh", "dens", "ba_ha", "z_p95", "z_above2", "slope", "sagawi")
 
 forests <- c("RMF", "OVF")
@@ -412,9 +412,9 @@ visualisation_figure <- function(sector){
     filter(sector == !!sector) -> dfa_temp
 
   # Reference forest-attribute layers (kept in their original CRS)
-  for(d in c("vmb_ha", "dens")){
+  for(d in c("vmb_m3_ha", "dens_ha")){
 
-    rast(paste0(random_forest_dir, "/", dfa_temp$forest, "_", d, "_", sector, "_prediction.tif")) -> metric
+    rast(paste0(random_forest_dir, "/", dfa_temp$forest, "/random_forest/", d, "/", dfa_temp$forest, "_", d, "_prediction.tif")) -> metric
 
     metric %>%
       crop(dfa_temp %>% st_transform(st_crs(metric))) -> metric
@@ -426,7 +426,7 @@ visualisation_figure <- function(sector){
   dfa_temp %>%
     st_transform(st_crs(metric)) -> dfa_temp
 
-  rast(paste0(random_forest_dir, "/", dfa_temp$forest, "_zq90_prediction.tif")) %>%
+  rast(paste0(random_forest_dir, "/", dfa_temp$forest, "/metrics/zq90.tif")) %>%
     crop(dfa_temp %>% st_buffer(50)) %>%
     project(metric, method = "bilinear") %>%
     crop(dfa_temp) -> zq90
@@ -492,8 +492,8 @@ visualisation_figure <- function(sector){
   }
 
   zq90_figure <- layer_figure(zq90, "Canopy\nheight (m)")
-  vmb_ha_figure <- layer_figure(vmb_ha, "Merchantable\nvolume (m³/ha)")
-  dens_figure <- layer_figure(dens, "Stem density\n(stems/ha)")
+  vmb_ha_figure <- layer_figure(vmb_m3_ha, "Merchantable\nvolume (m³/ha)")
+  dens_figure <- layer_figure(dens_ha, "Stem density\n(stems/ha)")
 
   # Imagery (projected by get_tiles() in the CRS of the area)
   get_tiles(x = dfa_temp %>% st_buffer(50), provider = "Esri.WorldImagery", zoom = 18, crop = TRUE) %>%
@@ -1392,9 +1392,9 @@ visualisation_figure("S7")
 #| label: performance-heatmaps
 #| include: false
 # Performance of each automated stand delineation relative to the photo-interpreted forest inventory map
-# Models shown from top to bottom (model_B = spl_only, model_F = spl_s2_red_edge, model_G = s2_only)
-selected_models <- c("B", "F", "G")
-model_names <- c(B = "SPL only", F = "SPL + S2 red edge", G = "S2 only")
+# Models shown from top to bottom
+selected_models <- c("spl_only", "spl_s2_red_edge", "s2_only")
+model_names <- c(spl_only = "SPL only", spl_s2_red_edge = "SPL + S2 red edge", s2_only = "S2 only")
 forest_order <- c("OVF", "RMF")
 
 attribute_order <- c("Merchantable volume", "Canopy height", "Stem density", "QMDBH")
@@ -1405,14 +1405,6 @@ attribute_axis_labels <- c("Merchantable volume" = "Merchantable\nvolume",
 
 # Muted brown-blue divergent palette (brown = poorer, near-white = similar, blue = better than the photo-interpreted map)
 fill_colours <- c("#B98A43", "#D2AC68", "#E8D5AD", "#F5F4F0", "#DDEAF0", "#BDD4E0", "#93B8CB", "#6F9EB7")
-
-normalize_grm_model <- function(x) {
-  x %>%
-    as.character() %>%
-    str_to_upper() %>%
-    str_replace_all("MODEL[_ ]*", "") %>%
-    str_extract("[A-G]")
-}
 
 plot_heatmap <- function(data,
                          metric,
@@ -1467,13 +1459,12 @@ plot_heatmap <- function(data,
 # PVE and wSD (minimum polygon area of 1 ha)
 readRDS(paste0(statistics_dir, "/results_final.rds")) %>%
   filter(sup_min == 10000) %>%
-  mutate(forest = str_to_upper(as.character(forest)),
-         grm_model = normalize_grm_model(model),
-         attribute = recode(as.character(metric),
-                            vmb_ha = "Merchantable volume",
+  mutate(grm_model = model,
+         attribute = recode(metric,
+                            vmb_m3_ha = "Merchantable volume",
                             zq90 = "Canopy height",
-                            dens = "Stem density",
-                            dhpq = "QMDBH")) %>%
+                            dens_ha = "Stem density",
+                            dhp_moy_quad_cm = "QMDBH")) %>%
   filter(grm_model %in% selected_models,
          attribute %in% attribute_order,
          forest %in% forest_order) %>%
@@ -1488,12 +1479,13 @@ heatmap_data %>%
   mutate(pve_gain = pve_multiplier * (pve_segmentation - pve_forest), # Positive = higher PVE
          wsd_gain = 100 * (ih_forest - ih_segmentation) / ih_forest, # Positive = lower within-polygon variability
          forest = factor(forest, levels = forest_order),
-         grm_model = factor(grm_model, levels = rev(selected_models)), # Model B at the top
+         grm_model = factor(grm_model, levels = rev(selected_models)), # SPL only at the top
          attribute = factor(attribute, levels = attribute_order)) -> heatmap_data
 
 # Boundary correspondence (F1-score relative to the photo-interpreted map)
+# Not computed by statistics.R, the file still has the old model names (model_B, model_F, model_G)
 read.csv(paste0(statistics_dir, "/f1_delta_bymetric_ws10_w10_pmd20.csv")) %>%
-  mutate(grm_model = normalize_grm_model(boundary_model),
+  mutate(grm_model = recode(boundary_model, model_B = "spl_only", model_F = "spl_s2_red_edge", model_G = "s2_only"),
          attribute = recode(metric,
                             vmbha = "Merchantable volume",
                             zq90_buff = "Canopy height",
@@ -1525,7 +1517,7 @@ plot_heatmap(data = heatmap_data,
              breaks = c(-30, -20, -10, 0, 5, 10))
 ```
 
-As shown in @fig-pve, the two delineations based on SPL metrics explained more of the variability of the reference forest attributes than the photo-interpreted map in nearly all cases. Gains were larger in OVF, ranging from +3.5 to +9.2 percentage points, with the largest improvements for canopy height and QMDBH. In RMF, the "SPL only" delineation provided consistent gains (+2.3 to +6.8 percentage points), while the "SPL + S2 red edge" delineation performed similarly to the photo-interpreted map (-2.2 to +1.2 percentage points). In contrast, the "S2 only" delineation systematically explained less variability than the photo-interpreted map, with losses of 9.6 to 26.8 percentage points. Spectral information alone is therefore not sufficient to partition forest structure, whereas structural information from SPL is the main driver of the gains observed.
+As shown in @fig-pve, the two delineations based on SPL metrics explained more of the variability of the reference forest attributes than the photo-interpreted map in nearly all cases. Gains were larger in OVF, ranging from +3.7 to +8.8 percentage points, with the largest improvements for canopy height and QMDBH. In RMF, the "SPL only" delineation provided consistent gains (+1.4 to +4.8 percentage points), while the "SPL + S2 red edge" delineation performed similarly to the photo-interpreted map (+0.1 to +1.2 percentage points), except for stem density (-5.3 percentage points). In contrast, the "S2 only" delineation systematically explained less variability than the photo-interpreted map, with losses of 14.1 to 26.4 percentage points. Spectral information alone is therefore not sufficient to partition forest structure, whereas structural information from SPL is the main driver of the gains observed.
 
 ## **3.3** Internal polygon homogeneity {-#internal-polygon-homogeneity}
 Internal polygon homogeneity was assessed using the area-weighted mean within-polygon standard deviation (wSD) of the reference forest attributes. Lower values indicate greater structural homogeneity within delineated polygons.
@@ -1547,7 +1539,7 @@ plot_heatmap(data = heatmap_data,
              breaks = c(-30, -20, -10, 0, 5, 10))
 ```
 
-The results for internal homogeneity (@fig-ih) closely mirror those obtained for PVE. In OVF, both delineations based on SPL metrics produced polygons that were more homogeneous than the photo-interpreted ones for all attributes, with reductions of wSD between 4.6 % and 8.6 %. In RMF, the "SPL only" delineation also improved homogeneity for all attributes (+3.0 % to +8.6 %), the largest gain being for merchantable volume, while the "SPL + S2 red edge" delineation remained close to the photo-interpreted map (-1.4 % to +1.8 %). The "S2 only" delineation produced markedly more variable polygons in both Forest Management Units (-11.3 % to -27.4 %).
+The results for internal homogeneity (@fig-ih) closely mirror those obtained for PVE. In OVF, both delineations based on SPL metrics produced polygons that were more homogeneous than the photo-interpreted ones for all attributes, with reductions of wSD between 4.9 % and 9.1 %. In RMF, the "SPL only" delineation also improved homogeneity for all attributes (+2.6 % to +7.2 %), the largest gain being for merchantable volume, while the "SPL + S2 red edge" delineation remained close to the photo-interpreted map (-1.9 % to +1.8 %). The "S2 only" delineation produced markedly more variable polygons in both Forest Management Units (-13.5 % to -26.5 %).
 
 ## **3.4** Correspondence of stand boundaries with structural transitions {-#correspondence-structural-transition}
 The spatial correspondence between mapped stand boundaries and independently detected structural transitions was evaluated using precision, recall, and F1-score. This analysis assesses the extent to which delineated boundaries coincide with changes in forest structure identified directly from the high-resolution reference layers.
