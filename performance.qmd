@@ -1,0 +1,480 @@
+---
+title: "Delineation performance"
+date: "2026-10-27"
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+knitr::opts_chunk$set(echo = TRUE)
+
+```
+
+```{r}
+#| label: read-library
+#| echo: false
+#| results: hide
+#| message: false
+#| warning: false
+library(tidyverse)
+library(magrittr)
+library(terra)
+library(tidyterra)
+library(sf)
+library(smoothr)
+library(exactextractr)
+library(rmapshaper)
+library(nngeo)
+library(sf)
+library(leaflet)
+# pak::pak("metafor-ulaval/eFRItools")
+library(eFRItools)
+library(knitr)
+library(maptiles)
+library(patchwork)
+library(reticulate)
+library(ggspatial)
+library(metafortools)
+```
+
+```{r}
+#| label: parameters
+#| echo: false
+#| results: hide
+#| message: false
+#| warning: false
+Sys.setenv(OTB_MAX_RAM_HINT = "65536") # 64 GO
+Sys.setenv(OTB_MEMORY_AVAILABLE = "65536") # 64 GO
+Sys.setenv(GDAL_CACHEMAX = "65536") # 64 GO
+terraOptions(progress = 0) # No terra progress bar, otherwise it is printed in the rendered page
+source("../Misc_Scripts/R/Ontario/paths.R") # Project folders (dir_*), working directory = Ontario_eFRI
+otb_dir <- dir_otb
+
+
+wd <- dir_deliverables # Deliverables (11_deliverables, built by build_deliverables.R)
+shp_dir <- dir_shapefiles # Shapefiles, one folder per forest, FORMGMT and province_territory
+segmentation_results_dir <- paste0(dir_grm, "/results") # best_parameters_all.rds (processing_time.rds is in dir_segmentation)
+imputation_dir <- dir_imputation # Imputation results (imputation_validation.R)
+metrics_dir <- dir_metrics_cleaned # Metrics of each forest (dendro, lidar, other, sentinel2)
+segmentation_dir <- dir_segmentation # Segmentation models, one folder per forest and model
+statistics_dir <- dir_statistics # Performance assessment results (statistics.R)
+random_forest_dir <- dir_random_forest # <forest>/random_forest/<variable> predictions and <forest>/metrics/zq90.tif
+summary_metrics <- c("vmerch_ha", "qmdbh", "dens", "ba_ha", "z_p95", "z_above2", "slope", "sagawi")
+
+forests <- c("RMF", "OVF")
+models <- list(spl_only = c("z_p95", "z_above2", "z_skew"),
+               spl_s2_red_edge = c("z_p95", "z_above2", "B6"),
+               s2_only = c("B6", "B8", "B11"))
+
+params <- expand.grid(forests = forests,
+                      models = models,
+                      stringsAsFactors = FALSE)
+
+# Random subset areas
+n_subset_areas <- 100 # Number of random subset areas (one per seed) in each forest
+subset_area_size <- 5000 # Side of the square subset areas (m)
+edge_buffer <- 500 # Inner buffer (m) of the FMU to remove the edge effect of the clipping of the polygons on the FMU boundary
+
+# Draw one random square subset area per seed, fully inside the FMU, and count the polygons of both layers in each one
+# The centers are drawn in the FMU shrunk by the edge buffer plus the half diagonal of the square,
+# so the whole square stays at least edge_buffer metres inside the FMU
+random_subset_areas <- function(fmu, segmentation, fri, forest){
+
+  fmu %>%
+    st_union() %>%
+    st_buffer(-(edge_buffer + subset_area_size / 2 * sqrt(2))) -> fmu_inner
+
+  map_dfr(seq_len(n_subset_areas),
+          function(seed){
+            set.seed(seed)
+            st_sample(fmu_inner, size = 1, exact = TRUE) %>%
+              st_as_sf() %>%
+              mutate(Forest = forest, seed = seed, .before = 1)
+          }) %>%
+    st_buffer(subset_area_size / 2, endCapStyle = "SQUARE") %>% # Axis-aligned square of subset_area_size x subset_area_size
+    mutate(n_segmentation = lengths(st_intersects(., segmentation)),
+           n_forest = lengths(st_intersects(., fri)))
+}
+```
+
+```{r}
+#| label: visualisation-function
+#| include: false
+# Visual comparison of the photo-interpreted polygons and the automated stand delineations of the three models
+# over the imagery and the reference forest-attribute layers of one validation area (drone flight area)
+visualisation_figure <- function(sector){
+
+  st_read(paste0(dir_base_data, "/drone_flight_areas/drone_flight_areas.shp"), quiet = T) %>%
+    filter(sector == !!sector) -> dfa_temp
+
+  # Reference forest-attribute layers (kept in their original CRS)
+  for(d in c("vmb_m3_ha", "dens_ha")){
+
+    rast(paste0(random_forest_dir, "/", dfa_temp$forest, "/random_forest/", d, "/", dfa_temp$forest, "_", d, "_prediction.tif")) -> metric
+
+    metric %>%
+      crop(dfa_temp %>% st_transform(st_crs(metric))) -> metric
+
+    assign(d, metric)
+
+  }
+
+  dfa_temp %>%
+    st_transform(st_crs(metric)) -> dfa_temp
+
+  rast(paste0(random_forest_dir, "/", dfa_temp$forest, "/metrics/zq90.tif")) %>%
+    crop(dfa_temp %>% st_buffer(50)) %>%
+    project(metric, method = "bilinear") %>%
+    crop(dfa_temp) -> zq90
+
+  # Automated stand delineations (smoothed)
+  model_labels <- c(spl_only = "SPL only",
+                    spl_s2_red_edge = "SPL + S2 red edge",
+                    s2_only = "S2 only")
+
+  map_dfr(names(model_labels),
+          function(m){
+            st_read(paste0(segmentation_dir, "/", dfa_temp$forest, "/", m, "/data.gpkg"),
+                    layer = paste0(m, "_data_imputation_smoothed"),
+                    quiet = T) %>%
+              st_geometry() %>%
+              st_as_sf() %>%
+              st_cast("MULTIPOLYGON") %>%
+              st_cast("POLYGON") %>%
+              st_transform(st_crs(dfa_temp)) %>%
+              st_filter(dfa_temp) %>%
+              mutate(model = model_labels[[m]])
+          }) -> segmentation
+
+  st_geometry(segmentation) <- "geom"
+
+  # Photo-interpreted polygons
+  st_read(paste0(shp_dir, "/", dfa_temp$forest, "/PolygonForest.shp"), quiet = T) %>%
+    st_geometry() %>%
+    st_as_sf() %>%
+    st_cast("MULTIPOLYGON") %>%
+    st_cast("POLYGON") %>%
+    st_transform(st_crs(dfa_temp)) %>%
+    st_filter(dfa_temp) %>%
+    mutate(model = "Photo-interpreted") -> polygon_forest
+
+  st_geometry(polygon_forest) <- "geom"
+
+  bind_rows(polygon_forest, segmentation) %>%
+    mutate(model = factor(model, levels = c("Photo-interpreted", model_labels))) -> polygon_forest_segmentation
+
+  # Map frame rotated along the flight area
+  coord_rotate <- geom_sf_rotate(x = dfa_temp,
+                                 ang = get_rotation_angle(dfa_temp),
+                                 size = 707)
+
+  # One row of maps per layer
+  layer_figure <- function(layer, fill_label){
+    polygon_forest_segmentation %>%
+      ggplot() +
+      geom_spatraster(data = layer) +
+      scale_fill_continuous(palette = c("#D81B60", "#FFC107", "#004D40"), na.value = NA) +
+      geom_sf(color = "black", fill = NA, lwd = 0.5) +
+      facet_wrap(~model, nrow = 1) +
+      labs(fill = fill_label) +
+      scale_x_continuous(expand = c(0, 0)) +
+      scale_y_continuous(expand = c(0, 0)) +
+      theme_bw(base_size = 10) +
+      theme(legend.justification = c(0, 0.5),
+            strip.text = element_blank(),
+            axis.ticks = element_blank(),
+            axis.text = element_blank()) +
+      coord_rotate
+  }
+
+  zq90_figure <- layer_figure(zq90, "Canopy\nheight (m)")
+  vmb_ha_figure <- layer_figure(vmb_m3_ha, "Merchantable\nvolume (m³/ha)")
+  dens_figure <- layer_figure(dens_ha, "Stem density\n(stems/ha)")
+
+  # Imagery (projected by get_tiles() in the CRS of the area)
+  get_tiles(x = dfa_temp %>% st_buffer(50), provider = "Esri.WorldImagery", zoom = 18, crop = TRUE) %>%
+    resample(zq90) -> sat
+
+  first_model <- factor(levels(polygon_forest_segmentation$model)[1],
+                        levels = levels(polygon_forest_segmentation$model))
+
+  polygon_forest_segmentation %>%
+    ggplot() +
+    geom_spatraster_rgb(data = sat*1.5) +
+    geom_sf(color = "black", fill = NA, lwd = 0.5) +
+    facet_wrap(~model, nrow = 1) +
+    scale_x_continuous(expand = c(0, 0)) +
+    scale_y_continuous(expand = c(0, 0)) +
+    theme_bw(base_size = 10) +
+    theme(axis.ticks = element_blank(),
+          axis.text = element_blank()) +
+    coord_rotate +
+    annotation_scale(data = data.frame(model = first_model),
+                     location = "br",
+                     line_width = 2,
+                     width_hint = 0.3,
+                     height = unit(0.35, "cm"),
+                     pad_x = unit(0.25, "cm"),
+                     pad_y = unit(0.25, "cm"),
+                     text_cex = 1.2,
+                     text_col = "white") +
+    annotation_north_arrow(data = data.frame(model = first_model),
+                           location = "bl",
+                           which_north = "true",
+                           height = unit(1, "cm"),
+                           width = unit(1, "cm")) -> sat_figure
+
+  sat_figure / zq90_figure / vmb_ha_figure / dens_figure
+}
+```
+
+Automated delineations were compared with the FRI in the eight validation areas, using the detailed reference maps described in [Data and Methods](data_and_method.qmd#performance-assessment). Three questions were asked of each stand map: do stands separate different forest, are stands uniform, and are boundaries in the right place?
+
+# **1** At a glance {-#performance-at-a-glance}
+
+@fig-summary answers the three questions for each delineation. Points to the right of zero mean better than the FRI.
+
+```{r}
+#| label: fig-summary
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-cap: "Performance of the three automated delineations relative to the FRI, for the three questions and both FMUs. Each dot is the mean over the four reference attributes; lines show the range across attributes. Detailed values are given in the following sections."
+knitr::include_graphics("figures/summary_figure.png")
+```
+
+- **SPL-based delineations are as good as or better than the FRI.** Their dots sit at or to the right of zero for all three questions in OVF, and for the first two in RMF.
+- **The largest gain is in boundary placement in OVF.** In this mixed forest, where the FRI dates from around 1990, boundaries of SPL-based delineations matched structural changes 22% to 26% better than FRI boundaries, on average.
+- **Sentinel-2 imagery alone is not enough.** The "S2 only" delineation is worse than the FRI everywhere.
+
+# **2** Visual comparison {-#performance-assessment-visual}
+
+@fig-visualisation-s1 (RMF) and @fig-visualisation-s7 (OVF) overlay the polygons of each delineation on aerial imagery (top row) and on the reference layers of canopy height, merchantable volume and stem density.
+
+```{r}
+#| label: fig-visualisation-s1
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 10
+#| fig-cap: "Validation area S1, Romeo Malette Forest: FRI polygons and the three automated delineations overlaid on aerial imagery (top row) and on the reference layers of canopy height, merchantable volume and stem density."
+visualisation_figure("S1")
+```
+
+In the RMF validation area of @fig-visualisation-s1, the canopy is closed and structural transitions are mostly gradual. The two SPL-based delineations closely follow the patch of tall, high-volume forest in the northeast and separate it from the lower, less-stocked stands to the south. The FRI and "S2 only" polygons capture the same general pattern, but several of their boundaries cut across height and volume gradients rather than following them. Stem density varies little in this area (about 1,500 to 1,900 stems/ha), so none of the delineations is strongly structured by it.
+
+```{r}
+#| label: fig-visualisation-s7
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 10
+#| fig-cap: "Validation area S7, Ottawa Valley Forest: FRI polygons and the three automated delineations overlaid on aerial imagery (top row) and on the reference layers of canopy height, merchantable volume and stem density."
+visualisation_figure("S7")
+```
+
+The OVF validation area of @fig-visualisation-s7 is more contrasted, with open wetlands and low vegetation alternating with tall, dense stands. All delineations, including the FRI, capture these main transitions. The SPL-based delineations further subdivide forested areas according to height and volume, for example by isolating the high-volume stand on the west side from the lower stands around it. The "S2 only" delineation mainly follows the contrast between open and forested areas and groups structurally different stands into larger polygons.
+
+```{r}
+#| label: performance-heatmaps
+#| include: false
+# Performance of each automated stand delineation relative to the photo-interpreted forest inventory map
+# Models shown from top to bottom
+selected_models <- c("spl_only", "spl_s2_red_edge", "s2_only")
+model_names <- c(spl_only = "SPL only", spl_s2_red_edge = "SPL + S2 red edge", s2_only = "S2 only")
+forest_order <- c("OVF", "RMF")
+
+attribute_order <- c("Merchantable volume", "Canopy height", "Stem density", "QMDBH")
+attribute_axis_labels <- c("Merchantable volume" = "Merchantable\nvolume",
+                           "Canopy height" = "Canopy\nheight",
+                           "Stem density" = "Stem\ndensity",
+                           "QMDBH" = "QMDBH")
+
+# Muted brown-blue divergent palette (brown = poorer, near-white = similar, blue = better than the photo-interpreted map)
+fill_colours <- c("#B98A43", "#D2AC68", "#E8D5AD", "#F5F4F0", "#DDEAF0", "#BDD4E0", "#93B8CB", "#6F9EB7")
+
+plot_heatmap <- function(data,
+                         metric,
+                         legend_title,
+                         legend_labels,
+                         fill_limits,
+                         colour_values,
+                         breaks,
+                         digits = 1) {
+
+  data %>%
+    mutate(value_to_plot = .data[[metric]],
+           label = sprintf(paste0("%+.", digits, "f"), .data[[metric]])) %>%
+    ggplot(aes(x = attribute, y = grm_model, fill = value_to_plot)) +
+    geom_tile(color = "white", linewidth = 0.55) +
+    geom_text(aes(label = label), size = 3.7, color = "black") +
+    facet_grid(forest ~ ., scales = "free_y", space = "free_y", drop = FALSE) +
+    scale_x_discrete(labels = attribute_axis_labels, position = "top", drop = FALSE) +
+    scale_y_discrete(labels = model_names, drop = FALSE) +
+    scale_fill_gradientn(colours = fill_colours,
+                         values = scales::rescale(colour_values, from = fill_limits),
+                         limits = fill_limits,
+                         oob = scales::squish,
+                         breaks = breaks,
+                         labels = legend_labels,
+                         name = legend_title,
+                         na.value = "grey90",
+                         guide = guide_colourbar(title.position = "top",
+                                                 title.hjust = 0.5,
+                                                 barwidth = unit(100, "mm"),
+                                                 barheight = unit(4, "mm"),
+                                                 frame.colour = NA,
+                                                 ticks.colour = "grey35",
+                                                 nbin = 300)) +
+    labs(x = NULL, y = NULL) +
+    theme_minimal(base_size = 11) +
+    theme(panel.grid = element_blank(),
+          panel.spacing.y = unit(6, "mm"),
+          axis.text.x = element_text(face = "bold", size = 10.5, colour = "grey10", lineheight = 0.9),
+          axis.text.y = element_text(size = 10, colour = "grey10"),
+          axis.ticks = element_blank(),
+          strip.text.y.right = element_text(face = "bold", angle = 0, size = 11, colour = "grey10"),
+          strip.background = element_blank(),
+          legend.position = "bottom",
+          legend.title = element_text(size = 10, hjust = 0.5, lineheight = 1),
+          legend.text = element_text(size = 8.7, hjust = 0.5, lineheight = 0.95),
+          legend.margin = margin(t = 1, r = 0, b = 0, l = 0),
+          legend.box.margin = margin(t = 3, r = 0, b = 0, l = 0),
+          plot.margin = margin(t = 6, r = 12, b = 6, l = 8))
+}
+
+# PVE and wSD (minimum polygon area of 1 ha)
+readRDS(paste0(statistics_dir, "/results_final.rds")) %>%
+  filter(sup_min == 10000) %>%
+  mutate(grm_model = model,
+         attribute = recode(metric,
+                            vmb_m3_ha = "Merchantable volume",
+                            zq90 = "Canopy height",
+                            dens_ha = "Stem density",
+                            dhp_moy_quad_cm = "QMDBH")) %>%
+  filter(grm_model %in% selected_models,
+         attribute %in% attribute_order,
+         forest %in% forest_order) %>%
+  group_by(forest, grm_model, attribute) %>%
+  summarise(across(c(pve_forest, pve_segmentation, ih_forest, ih_segmentation), ~ mean(as.numeric(.x), na.rm = TRUE)),
+            .groups = "drop") -> heatmap_data
+
+# PVE in percentage points if stored between 0 and 1
+pve_multiplier <- ifelse(max(c(heatmap_data$pve_forest, heatmap_data$pve_segmentation), na.rm = TRUE) <= 1.5, 100, 1)
+
+heatmap_data %>%
+  mutate(pve_gain = pve_multiplier * (pve_segmentation - pve_forest), # Positive = higher PVE
+         wsd_gain = 100 * (ih_forest - ih_segmentation) / ih_forest, # Positive = lower within-polygon variability
+         forest = factor(forest, levels = forest_order),
+         grm_model = factor(grm_model, levels = rev(selected_models)), # SPL only at the top
+         attribute = factor(attribute, levels = attribute_order)) -> heatmap_data
+
+# Boundary correspondence (F1-score relative to the photo-interpreted map)
+# Split moving window results for the retained settings (20 m window, 10 m lateral averaging, 20 m matching tolerance)
+# found = matches, int = boundary crossings, smw = detected transitions; carte_eco = FRI map
+read.csv(paste0(statistics_dir, "/prf_bymetric_allforests.csv")) %>%
+  mutate(f1 = 2 * found / (int + smw)) %>% # F1 = 2PR / (P + R), with P = found / int and R = found / smw
+  group_by(forest, metric) %>%
+  mutate(delta = 100 * (f1 - f1[boundary_model == "carte_eco"]) / f1[boundary_model == "carte_eco"]) %>% # Relative change (%) compared with the FRI
+  ungroup() %>%
+  mutate(grm_model = boundary_model,
+         attribute = recode(metric,
+                            vmbha = "Merchantable volume",
+                            zq90_buff = "Canopy height",
+                            dens = "Stem density",
+                            dhpq = "QMDBH")) %>%
+  filter(grm_model %in% selected_models) %>%
+  mutate(forest = factor(forest, levels = forest_order),
+         grm_model = factor(grm_model, levels = rev(selected_models)),
+         attribute = factor(attribute, levels = attribute_order)) -> f1_data
+```
+
+# **3** Do stands separate different forest? {-#partitioning-forest-attribute-variability}
+
+@fig-pve shows how much more, or less, of the variation of each reference attribute is explained by the polygons of each delineation, compared with FRI polygons.
+
+```{r}
+#| label: fig-pve
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 9.8
+#| fig-height: 6.45
+#| fig-cap: "Difference in proportion of variance explained (PVE, percentage points) between each automated delineation and the FRI. Positive values mean that polygons explain more of the variation of the reference attribute than FRI polygons. Canopy height is the 90th percentile of drone LiDAR return heights; QMDBH is the quadratic mean diameter."
+plot_heatmap(data = heatmap_data,
+             metric = "pve_gain",
+             legend_title = "Difference in PVE relative to the photo-interpreted map\n(percentage points)",
+             legend_labels = c("−30\nLower PVE", "−20", "−10", "0\nReference", "+5", "+10\nHigher PVE"),
+             fill_limits = c(-30, 10),
+             colour_values = c(-30, -15, -5, 0, 1.5, 4, 7, 10),
+             breaks = c(-30, -20, -10, 0, 5, 10))
+```
+
+In OVF, both SPL-based delineations explained more of the variation than the FRI for every attribute (+3.7 to +8.8 percentage points), particularly for canopy height and QMDBH, and "SPL only" did best for all four attributes. In RMF, the "SPL only" delineation improved PVE for every attribute (+1.4 to +4.8 points), whereas "SPL + S2 red edge" performed close to the FRI, except for stem density (−5.3 to +1.2 points). The "S2 only" delineation explained much less variation than the FRI for every attribute (−14.1 to −26.4 points). These gains were obtained with fewer polygons than the FRI: in OVF, the SPL-based delineations have 43 and 47 polygons of at least 1 ha in the validation areas, compared with 54 for the FRI. Spectral information alone is therefore not sufficient to delineate stands by structure; the gains come from the SPL data.
+
+# **4** Are stands uniform? {-#internal-polygon-homogeneity}
+
+@fig-ih compares the within-polygon variability (wSD) of each delineation with that of the FRI.
+
+```{r}
+#| label: fig-ih
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 9.8
+#| fig-height: 6.45
+#| fig-cap: "Relative change (%) in within-polygon variability (wSD) of each automated delineation compared with the FRI. Positive values mean more uniform polygons than in the FRI. Canopy height is the 90th percentile of drone LiDAR return heights; QMDBH is the quadratic mean diameter."
+plot_heatmap(data = heatmap_data,
+             metric = "wsd_gain",
+             legend_title = "Relative change in within-polygon wSD compared with the\nphoto-interpreted map (%)",
+             legend_labels = c("−30\nMore variable", "−20", "−10", "0\nReference", "+5", "+10\nMore homogeneous"),
+             fill_limits = c(-30, 10),
+             colour_values = c(-30, -15, -5, 0, 1.5, 4, 7, 10),
+             breaks = c(-30, -20, -10, 0, 5, 10))
+```
+
+Results mirror those for PVE. In OVF, both SPL-based delineations produced more uniform polygons than the FRI for every attribute, reducing wSD by 4.9% to 9.1%. In RMF, the "SPL only" delineation also reduced wSD for every attribute (by 2.6% to 7.2%), most for merchantable volume, while "SPL + S2 red edge" remained close to the FRI (−1.9% to +1.8%). Polygons of the "S2 only" delineation were markedly more variable than FRI polygons in both FMUs (wSD 13.5% to 26.5% higher).
+
+# **5** Are boundaries in the right place? {-#correspondence-structural-transition}
+
+@fig-smw shows how well the boundaries of each delineation coincide with structural transitions detected in the reference layers, compared with FRI boundaries.
+
+```{r}
+#| label: fig-smw
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 9.8
+#| fig-height: 6.45
+#| fig-cap: "Relative change (%) in the F1 score of boundary correspondence with structural transitions, for each automated delineation compared with the FRI. Positive values mean that polygon boundaries better match the transitions detected along transects. Canopy height is the 90th percentile of drone LiDAR return heights; QMDBH is the quadratic mean diameter."
+plot_heatmap(data = f1_data,
+             metric = "delta",
+             legend_title = "Change in boundary correspondence relative to the photo-interpreted map\n(%)",
+             legend_labels = c("−30\nPoorer correspondence", "−15", "0\nReference", "+15", "+30\nBetter correspondence"),
+             fill_limits = c(-36, 36),
+             colour_values = c(-36, -20, -8, 0, 8, 18, 27, 36),
+             breaks = c(-30, -15, 0, 15, 30))
+```
+
+Differences between FMUs are largest for this criterion. In OVF, both SPL-based delineations matched transitions better than the FRI for every attribute (F1-score +11.8% to +31.6%), most for canopy height (+29.6% and +31.6%) and stem density (+26.3% and +27.2%), and "SPL + S2 red edge" performed best for all four attributes. In RMF, "SPL only" improved correspondence for merchantable volume (+12.4%) and QMDBH (+7.1%), matched the FRI for canopy height (+0.8%) and was slightly poorer for stem density (−5.4%), while "SPL + S2 red edge" stayed close to the FRI except for stem density (−10.3%). The "S2 only" delineation performed worse than the FRI in both FMUs, most strongly in OVF (−21.9% to −29.8%, compared with −9.8% to −17.4% in RMF).
+
+The larger gains in OVF partly reflect the FRI itself, whose boundaries matched structural transitions less often in OVF than in RMF (mean F1-score of 0.29 versus 0.35). The OVF FRI comes from a photo-interpretation carried out around 1990; a more recent interpretation was produced but was not adopted by its users because of quality concerns. Some of its boundaries therefore reflect stand conditions that have since changed. In addition, changes between stands in this mixed forest are gradual and linked to species mixtures, which makes them harder to see on aerial photographs. In RMF, the FRI is more recent (2005, updated until 2016) and stand edges are sharper. This situation is common in operational inventories, and it is precisely where an automated delineation that can be rerun on new LiDAR data is most useful.
+
+# **6** Summary {-#performance-summary}
+
+The three criteria lead to consistent conclusions (@tbl-performance-summary).
+
+| Delineation | Internal homogeneity | Partitioning of variability | Boundary correspondence |
+|---|---|---|---|
+| SPL only | Better than FRI in both FMUs | Better than FRI in both FMUs | Much better in OVF; similar or better in RMF |
+| SPL + S2 red edge | Better in OVF; similar in RMF | Better in OVF; similar in RMF, poorer for stem density | Best in OVF; slightly poorer in RMF |
+| S2 only | Poorer in both FMUs | Poorer in both FMUs | Poorer in both FMUs |
+
+: Performance of each automated delineation relative to the FRI. {#tbl-performance-summary}
+
+Automated delineations based on SPL metrics performed as well as or better than the FRI, with clear gains in OVF and more modest gains in RMF. The "SPL only" delineation was the most consistent across FMUs and was therefore retained to produce the final layers. Adding the Sentinel-2 red-edge band improved boundary placement in the mixed forest of OVF only. Delineations based on Sentinel-2 imagery alone are not recommended for structural stand delineation.
+
+Practical recommendations and limitations are discussed in [Recommendations and limitations](recommendations.qmd), and the final layers and tools are described in [Project outputs](project_outputs.qmd#deliverables).
