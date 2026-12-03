@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-05-20">
+<meta name="dcterms.date" content="2026-10-27">
 
 <title>Data and methods – Ontario eFRI</title>
 <style>
@@ -71,6 +71,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -127,15 +130,23 @@ window.Quarto = {
   </li>  
   <li class="nav-item">
     <a class="nav-link active" href="./data_and_method.html" aria-current="page"> 
-<span class="menu-text">Data and Methods</span></a>
+<span class="menu-text">Data &amp; Methods</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./project_outputs.html"> 
-<span class="menu-text">Project Outputs</span></a>
+<span class="menu-text">Project outputs</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./performance.html"> 
+<span class="menu-text">Delineation performance</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./recommendations.html"> 
+<span class="menu-text">Recommendations</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./segmentation_parameters_optimisation.html"> 
-<span class="menu-text">Appendix A : Segmentation parameters optimisation</span></a>
+<span class="menu-text">Appendix A</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -153,31 +164,32 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#summary" id="toc-summary" class="nav-link active" data-scroll-target="#summary"><strong>1</strong> Summary of project methods</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link active" data-scroll-target="#summary"><strong>1</strong> Overview of the workflow</a></li>
   <li><a href="#segmentation" id="toc-segmentation" class="nav-link" data-scroll-target="#segmentation"><strong>2</strong> Automated stand delineation</a>
   <ul class="collapse">
   <li><a href="#segmentation-data" id="toc-segmentation-data" class="nav-link" data-scroll-target="#segmentation-data"><strong>2.1</strong> Input data</a>
   <ul class="collapse">
-  <li><a href="#segmentation-data-spl" id="toc-segmentation-data-spl" class="nav-link" data-scroll-target="#segmentation-data-spl"><strong>2.1.1</strong> SPL</a></li>
+  <li><a href="#segmentation-data-spl" id="toc-segmentation-data-spl" class="nav-link" data-scroll-target="#segmentation-data-spl"><strong>2.1.1</strong> Single-photon LiDAR</a></li>
   <li><a href="#segmentation-data-sentinel2" id="toc-segmentation-data-sentinel2" class="nav-link" data-scroll-target="#segmentation-data-sentinel2"><strong>2.1.2</strong> Sentinel-2</a></li>
   </ul></li>
   <li><a href="#segmentation-algorithm" id="toc-segmentation-algorithm" class="nav-link" data-scroll-target="#segmentation-algorithm"><strong>2.2</strong> Segmentation algorithm</a></li>
-  <li><a href="#Segmentation-parameter-optimization" id="toc-Segmentation-parameter-optimization" class="nav-link" data-scroll-target="#Segmentation-parameter-optimization"><strong>2.3</strong> Optimization of segmentation parameters</a></li>
-  <li><a href="#Segmentation-generation" id="toc-Segmentation-generation" class="nav-link" data-scroll-target="#Segmentation-generation"><strong>2.4</strong> Generation of Forest Management Unit-wide delineations</a></li>
+  <li><a href="#Segmentation-parameter-optimization" id="toc-Segmentation-parameter-optimization" class="nav-link" data-scroll-target="#Segmentation-parameter-optimization"><strong>2.3</strong> Calibration of segmentation parameters</a></li>
+  <li><a href="#Segmentation-generation" id="toc-Segmentation-generation" class="nav-link" data-scroll-target="#Segmentation-generation"><strong>2.4</strong> Delineation scenarios and FMU-wide delineations</a></li>
   </ul></li>
-  <li><a href="#attribute-table" id="toc-attribute-table" class="nav-link" data-scroll-target="#attribute-table"><strong>3</strong> Construction of the polygon attribute table</a>
+  <li><a href="#attribute-table" id="toc-attribute-table" class="nav-link" data-scroll-target="#attribute-table"><strong>3</strong> Polygon attribution</a>
   <ul class="collapse">
   <li><a href="#attribute-table-data" id="toc-attribute-table-data" class="nav-link" data-scroll-target="#attribute-table-data"><strong>3.1</strong> Input data</a></li>
-  <li><a href="#attribute-table-assignment" id="toc-attribute-table-assignment" class="nav-link" data-scroll-target="#attribute-table-assignment"><strong>3.2</strong> Direct assignment of available forest attributes</a></li>
-  <li><a href="#imputation" id="toc-imputation" class="nav-link" data-scroll-target="#imputation"><strong>3.3</strong> Imputation using a k-nearest neighbour (kNN) approach</a></li>
+  <li><a href="#attribute-table-assignment" id="toc-attribute-table-assignment" class="nav-link" data-scroll-target="#attribute-table-assignment"><strong>3.2</strong> Attributes extracted for each polygon</a></li>
+  <li><a href="#imputation" id="toc-imputation" class="nav-link" data-scroll-target="#imputation"><strong>3.3</strong> Imputation of species composition</a></li>
   </ul></li>
   <li><a href="#performance-assessment" id="toc-performance-assessment" class="nav-link" data-scroll-target="#performance-assessment"><strong>4</strong> Performance assessment</a>
   <ul class="collapse">
-  <li><a href="#methods-reference-forest-attribute" id="toc-methods-reference-forest-attribute" class="nav-link" data-scroll-target="#methods-reference-forest-attribute"><strong>4.1</strong> Reference forest attribute layers</a></li>
-  <li><a href="#partitioning-forest-attribute-variability" id="toc-partitioning-forest-attribute-variability" class="nav-link" data-scroll-target="#partitioning-forest-attribute-variability"><strong>4.2</strong> Partitioning of forest-attribute variability</a></li>
+  <li><a href="#methods-reference-data" id="toc-methods-reference-data" class="nav-link" data-scroll-target="#methods-reference-data"><strong>4.1</strong> Reference data</a></li>
+  <li><a href="#partitioning-forest-attribute-variability" id="toc-partitioning-forest-attribute-variability" class="nav-link" data-scroll-target="#partitioning-forest-attribute-variability"><strong>4.2</strong> Partitioning of forest attribute variability</a></li>
   <li><a href="#internal-polygon-homogeneity" id="toc-internal-polygon-homogeneity" class="nav-link" data-scroll-target="#internal-polygon-homogeneity"><strong>4.3</strong> Internal polygon homogeneity</a></li>
   <li><a href="#correspondence-structural-transition" id="toc-correspondence-structural-transition" class="nav-link" data-scroll-target="#correspondence-structural-transition"><strong>4.4</strong> Correspondence of stand boundaries with structural transitions</a></li>
   </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
@@ -197,7 +209,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">May 20, 2026</p>
+      <p class="date">October 27, 2026</p>
     </div>
   </div>
   
@@ -210,88 +222,117 @@ window.Quarto = {
 
 
 <section id="summary" class="level1 unnumbered">
-<h1 class="unnumbered"><strong>1</strong> Summary of project methods</h1>
-<p>The workflow developed in this project consisted of three main components: automated stand delineation, assignment of forest inventory attributes to the resulting polygons, and performance assessment of the delineations. The main steps are summarized below and described in greater detail in the following sections.</p>
-<p>1.Automated stand delineation (<a href="#segmentation">Section 2</a>)</p>
-<ul>
-<li>Input data</li>
-<li>Segmentation algorithm</li>
-<li>Optimization of segmentation parameters</li>
-<li>Generation of Forest Management Unit-wide delineations</li>
-</ul>
-<p>2.Construction of the polygon attribute table (<a href="#attribute-table">Section 3</a>)</p>
-<ul>
-<li>Input data</li>
-<li>Direct assignment of available forest attributes</li>
-<li>Imputation using a k-nearest neighbour (kNN) approach</li>
-</ul>
-<p>3.Performance assessment (<a href="#performance-assessment">section 4</a>)</p>
-<ul>
-<li>Reference forest attribute layers</li>
-<li>Partitioning of forest-attribute variability</li>
-<li>Internal polygon homogeneity</li>
-<li>Assessment of the correspondence between delineated boundaries and structural transitions</li>
-</ul>
+<h1 class="unnumbered"><strong>1</strong> Overview of the workflow</h1>
+<p>The workflow has three components, applied separately to each forest management unit (FMU) (<a href="#fig-workflow" class="quarto-xref">Figure&nbsp;1</a>):</p>
+<ol type="1">
+<li><strong>Automated stand delineation</strong> (<a href="#segmentation">Section 2</a>). LiDAR metrics, and Sentinel-2 bands for comparison, are segmented into stand polygons. Segmentation parameters are calibrated so that polygons resemble FRI polygons in size and shape.</li>
+<li><strong>Polygon attribution</strong> (<a href="#attribute-table">Section 3</a>). Each polygon receives forest attributes, land cover, stand age and disturbance information from existing raster products, and species composition by imputation or from a species map.</li>
+<li><strong>Performance assessment</strong> (<a href="#performance-assessment">Section 4</a>). Automated and FRI polygons are compared in validation areas against independent, high-resolution reference layers.</li>
+</ol>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div id="fig-workflow" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-workflow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+<pre class="mermaid mermaid-js" data-label="fig-workflow">flowchart LR
+  A["SPL LiDAR metrics"] --&gt; C["Step 1: stand delineation&lt;br/&gt;(GRM segmentation)"]
+  B["Sentinel-2 bands"] -.-&gt; C
+  P["FRI polygons"] -.-&gt; C
+  C --&gt; E["Step 2: polygon attribution&lt;br/&gt;(EFI, land cover, age,&lt;br/&gt;disturbance, species)"]
+  E --&gt; H["Attributed&lt;br/&gt;stand layer"]
+  C --&gt; I["Step 3: performance assessment&lt;br/&gt;(drone LiDAR and field plots)"]
+</pre>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-workflow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1. Overview of the workflow. Dashed arrows show inputs used only in tested scenarios or for calibration.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <div style="page-break-after: always;"></div>
 </section>
 <section id="segmentation" class="level1 unnumbered">
 <h1 class="unnumbered"><strong>2</strong> Automated stand delineation</h1>
 <section id="segmentation-data" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="segmentation-data"><strong>2.1</strong> Input data</h2>
-<p>Stand delineation requires spatial information that captures meaningful differences in forest conditions while limiting unnecessary redundancy among input layers. Several combinations of remotely sensed variables were therefore evaluated, including structural information derived from single-photon lidar (SPL) and spectral information from Sentinel-2 imagery. The selected input configurations were designed to test the relative contribution of structural and spectral information to automated stand delineation.</p>
+<p>Stands were delineated from 20 m raster layers describing either forest structure (SPL LiDAR) or the spectral properties of the canopy (Sentinel-2). Several combinations of layers were tested to measure what each source contributes to stand delineation.</p>
 <section id="segmentation-data-spl" class="level3 unnumbered">
-<h3 class="unnumbered anchored" data-anchor-id="segmentation-data-spl"><strong>2.1.1</strong> SPL</h3>
-<p>LiDAR data have been acquired during the month of june and july 2018 with a single-photon LiDAR Leica SPL100. Flightlines were parallel with and overlap of 50 percent. Average point density is 40 points/m². All metrics was computed at a resolution of 20 meters with the package lidR and lasR.</p>
+<h3 class="unnumbered anchored" data-anchor-id="segmentation-data-spl"><strong>2.1.1</strong> Single-photon LiDAR</h3>
+<p>Both FMUs are covered by leaf-on single-photon LiDAR (SPL) acquired for Ontario’s Forest Resources Inventory program. Over RMF, data were collected in June and July 2018 with a Leica SPL100 sensor (50% overlap between flight lines, about 41 points/m²). Over OVF, data were collected in 2022 with the same sensor and aircraft (Piper PA-31-350), flown at about 3,660 m (12,000 ft) above ground with 50% overlap between flight lines and a minimum density of 25 points/m². Structural metrics describing canopy height, canopy cover and the vertical distribution of vegetation were computed on a 20 m grid from height-normalized point clouds, using the open-source R packages lidR and lasR (Roussel et al., 2020).</p>
 </section>
 <section id="segmentation-data-sentinel2" class="level3 unnumbered">
 <h3 class="unnumbered anchored" data-anchor-id="segmentation-data-sentinel2"><strong>2.1.2</strong> Sentinel-2</h3>
-<p>Sentinel-2 metrics were derived from a growing-season composite formed from all available cloud-free images available between 1st of June and August 31st from Sentinel 2A, for the year corresponding the to acquisition of the ALS data. All bands were resampled at 20m spatial resolution to match the resolution of ALS metrics and be aligned on the same grid.</p>
-<p>The only band used for models was the Vegetation Red Edge 2 (B6) as it is the one that […] ?</p>
+<p>A summer composite was built in Google Earth Engine as the median of all Sentinel-2 images acquired from June 1 to August 31, after masking clouds (2022 for OVF, 2019 for RMF). All bands were resampled to 20 m and aligned on the SPL grid. Three bands were used: red edge (B6, about 740 nm), near infrared (B8) and shortwave infrared (B11). These bands are commonly used to distinguish forest types and species groups, notably broadleaf from coniferous canopies.</p>
 </section>
 </section>
 <section id="segmentation-algorithm" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="segmentation-algorithm"><strong>2.2</strong> Segmentation algorithm</h2>
-<p>The selected remote sensing layers were used as inputs to a spatial segmentation algorithm that groups neighbouring pixels with similar characteristics into contiguous objects. The objective was to generate polygons representing relatively homogeneous forest conditions while preserving meaningful spatial transitions in forest structure and composition. The geometry and level of detail of the resulting polygons depend on several segmentation parameters, which were optimized before generating the final delineations.</p>
-<p>The first step is to create polygon that will represent homogeneous forest stand. To perform this task, the Generic Region Merging tools from Orfeo ToolBox (OTB) was used. Three method can be used in this tools : Baatz &amp; Schape, Eclidean Distance, and Full Lambda. For this work, the Baatz &amp; Schape criterion method was used. This algorithm is the same used in the Multi-resolution Segmentation by the well known software <a href="https://geospatial.trimble.com/fr/products/software/trimble-ecognition">eCognition</a> and thus made it freely accessible. This algortihm works by merging iteratively small region together based on dissimilarity of spectral values. There is three parameters that control size and shape of resulting segments : threshold, weight of spectral homogeneity and weight of spatial homogeneity. Here is how these parameters influence segmentation:</p>
+<p>Stands were delineated with the Generic Region Merging (GRM) tool of the open-source Orfeo ToolBox, using the Baatz &amp; Schäpe criterion. This is the same principle as the multiresolution segmentation of the commercial software eCognition. The algorithm starts from individual pixels and merges neighbouring regions step by step, as long as the merged region remains sufficiently homogeneous. Homogeneity is assessed on the values of the input layers, such as LiDAR height and cover.</p>
+<p>Three parameters control the result:</p>
 <ul>
-<li><p>The threshold control maximum heterogeneity allowed when merging, controlling how fine or coarse the segmentation is :</p>
-<ul>
-<li>Small threshold → fine segmentation (many small regions);</li>
-<li>Large threshold → coarse segmentation (fewer, larger regions).</li>
-</ul></li>
-<li><p>The weight of spectral homogeneity gives to spectral similarity (pixel values, band means) when deciding whether regions should merge :</p>
-<ul>
-<li>If high → segmentation will mostly respect spectral values;</li>
-<li>If low → spectral similarity matters little, other criteria (shape) dominate.</li>
-</ul></li>
-<li><p>The weight of spatial homogeneity gives to shape similarity (compactness and smoothness) when deciding whether regions should merge :</p>
-<ul>
-<li>If high → the algorithm favors compact, smooth regions even if spectral similarity is weaker;</li>
-<li>If low → region boundaries will mostly follow spectral homogeneity.</li>
-</ul></li>
+<li><strong>Threshold (scale):</strong> the maximum heterogeneity allowed when two regions merge. A small threshold produces many small polygons; a large threshold produces fewer, larger polygons.</li>
+<li><strong>Spectral weight:</strong> the importance given to similarity of input values. A high weight makes boundaries closely follow changes in the input layers.</li>
+<li><strong>Spatial weight:</strong> the importance given to compact, smooth shapes. A high weight produces more regular polygons, at the cost of some internal homogeneity.</li>
 </ul>
-<p>If more details are needed about parameters, eCognition made this <a href="https://www.youtube.com/watch?v=tt53hoRAw9Q">video</a> to explain parameter selection for their Multi-resolution Segmentation algorithm.</p>
+<p>A short <a href="https://www.youtube.com/watch?v=tt53hoRAw9Q">video by Trimble</a> explains how these parameters interact in eCognition.</p>
 </section>
 <section id="Segmentation-parameter-optimization" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="Segmentation-parameter-optimization"><strong>2.3</strong> Optimization of segmentation parameters</h2>
-<p>Segmentation parameters were calibrated by conducting a <a href="https://metafor-ulaval.github.io/Ontario_eFRI/segmentation_parameters_optimisation.html">segmentation parameters optimisation</a> to produce polygon comparable with conventional photo-interpreted forest inventory polygons. Comparison were made with stand size and shape distribution, and polygon density. These criteria were used to ensure that automated stand delineations remained operationally plausible and comparable to conventional forest resources inventory maps.</p>
-<p>Segmentation parameters control the sensitivity of the algorithm to spatial variation in the input data and therefore influence the size, shape, and internal homogeneity of the resulting polygons. Parameter combinations were systematically evaluated within calibration areas to identify configurations that provided an appropriate representation of forest spatial structure. The selected parameters were subsequently used to generate the delineations evaluated in the project. Details of the optimization procedure and tested parameter combinations are provided in Appendix A.</p>
+<h2 class="unnumbered anchored" data-anchor-id="Segmentation-parameter-optimization"><strong>2.3</strong> Calibration of segmentation parameters</h2>
+<p>GRM parameters have no direct forestry meaning. They were therefore calibrated so that automated polygons resemble FRI polygons in density, size and shape. For each FMU and each combination of input layers, 1,000 parameter combinations were tested in ten 5 × 5 km calibration areas per FMU. Combinations that changed polygon density by more than about 10% relative to the FRI were discarded. Among the others, the combination whose distributions of polygon area and shape best overlapped those of FRI polygons was retained.</p>
+<p>This calibration keeps automated stands operationally plausible. It uses only the FRI polygons, not the reference data later used to assess stand quality. The procedure is detailed in <a href="./segmentation_parameters_optimisation.html">Appendix A</a>.</p>
 </section>
 <section id="Segmentation-generation" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="Segmentation-generation"><strong>2.4</strong> Generation of Forest Management Unit-wide delineations</h2>
-<p>Following parameter optimization, the selected segmentation configurations were applied across the full extent of each Forest Management Unit. This produced spatially continuous polygon layers for RMF and OVF using a consistent delineation procedure. The resulting polygons formed the spatial framework to which forest inventory attributes were subsequently assigned.</p>
-<p>Here are listed the three segmentation models generated :</p>
-<ul>
-<li>SPL only (spl_only in database) : z_p95 + z_above2 + z_skew</li>
-<li>SPL + S2 red edge (spl_s2_red_edge in database) : z_p95 + z_above2 + B6</li>
-<li>S2 only (s2_only in database) : B6 + B8 + B11</li>
-</ul>
-<p>The next table shows the segmentation parameters retained by the <a href="#Segmentation-parameter-optimization">optimization</a> for each forest and model.</p>
+<h2 class="unnumbered anchored" data-anchor-id="Segmentation-generation"><strong>2.4</strong> Delineation scenarios and FMU-wide delineations</h2>
+<p>Three delineation scenarios were compared (<a href="#tbl-scenarios" class="quarto-xref">Table&nbsp;1</a>). They test whether structural information (SPL), spectral information (Sentinel-2), or both, give the best stands.</p>
+<div id="tbl-scenarios" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1. Delineation scenarios compared in the project.
+</figcaption>
+<div aria-describedby="tbl-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Input layers</th>
+<th>Information captured</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SPL only</td>
+<td>z_p95, z_above2, z_skew</td>
+<td>Canopy height, canopy cover and vertical structure</td>
+</tr>
+<tr class="even">
+<td>SPL + S2 red edge</td>
+<td>z_p95, z_above2, Sentinel-2 B6</td>
+<td>Height and cover, plus a spectral signal related to composition</td>
+</tr>
+<tr class="odd">
+<td>S2 only</td>
+<td>Sentinel-2 B6, B8, B11</td>
+<td>Spectral properties of the canopy only</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The GRM parameters retained for each scenario and FMU by the calibration (<a href="./segmentation_parameters_optimisation.html">Appendix A</a>) are given in <a href="#tbl-segmentation-parameters" class="quarto-xref">Table&nbsp;2</a>.</p>
 <div class="cell">
 <div id="tbl-segmentation-parameters" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-segmentation-parameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1. Segmentation parameters of the Generic Region Merging algorithm (Baatz &amp; Schape criterion) by forest and segmentation model.
+Table&nbsp;2. Segmentation parameters of the Generic Region Merging algorithm (Baatz &amp; Schape criterion) by forest and segmentation model.
 </figcaption>
 <div aria-describedby="tbl-segmentation-parameters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -362,11 +403,11 @@ Table&nbsp;1. Segmentation parameters of the Generic Region Merging algorithm (B
 </figure>
 </div>
 </div>
-<p>The next three figures represent the metrics used in the “SPL only” model, which was retained to produce the final automated stand delineations, and their meaning :</p>
+<p>Each scenario was run with its calibrated parameters over the full extent of each FMU. The “SPL only” scenario was retained to produce the final attributed layers, because it performed consistently well in both FMUs and relies only on provincial SPL data (see <a href="./performance.html">Delineation performance</a>). Its three input metrics are shown in <a href="#fig-segmentation-data-1" class="quarto-xref">Figure&nbsp;2</a> to <a href="#fig-segmentation-data-3" class="quarto-xref">Figure&nbsp;4</a>:</p>
 <ul>
-<li>z_p95 → Height of 95th percentiles of returns above 1.3 m</li>
-<li>z_above2 → Canopy cover of first returns above 2 m</li>
-<li>z_skew → Skewness of returns above 1.3 m</li>
+<li><strong>z_p95:</strong> 95th percentile of return heights above 1.3 m, a measure of dominant canopy height;</li>
+<li><strong>z_above2:</strong> proportion of first returns above 2 m, a measure of canopy cover;</li>
+<li><strong>z_skew:</strong> skewness of return heights above 1.3 m, which indicates whether vegetation is concentrated near the top of the canopy or in lower layers.</li>
 </ul>
 <div class="cell">
 <div class="cell-output-display">
@@ -376,7 +417,7 @@ Table&nbsp;1. Segmentation parameters of the Generic Region Merging algorithm (B
 <img src="data_and_method_files/figure-html/fig-segmentation-data-1-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-data-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1. First metric used for “SPL only” model : z_p95.
+Figure&nbsp;2. Dominant canopy height (z_p95, m), first input metric of the “SPL only” scenario.
 </figcaption>
 </figure>
 </div>
@@ -390,7 +431,7 @@ Figure&nbsp;1. First metric used for “SPL only” model : z_p95.
 <img src="data_and_method_files/figure-html/fig-segmentation-data-2-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-data-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2. Second metric used for “SPL only” model : z_above2.
+Figure&nbsp;3. Canopy cover (z_above2), second input metric of the “SPL only” scenario.
 </figcaption>
 </figure>
 </div>
@@ -404,20 +445,86 @@ Figure&nbsp;2. Second metric used for “SPL only” model : z_above2.
 <img src="data_and_method_files/figure-html/fig-segmentation-data-3-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-segmentation-data-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3. Third metric used for “SPL only” model : skewness of returns above 1.3 m (z_skew).
+Figure&nbsp;4. Skewness of return heights above 1.3 m (z_skew), third input metric of the “SPL only” scenario.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The metrics used in theses models are only one example of what can be used, but it is important to note that other metrics can be used for segmentation. All kinds of metrics that describes the forest characteristics can be used as input for this algorithm. The metrics used will reflect how the segmented polygons are divided. Thus, if a index such as the topographic wetness index (TWI) is used, the polygons will tend to separate forest stands with contrasting spectral signatures from this indice. For effective segmentation, it is recommended to use metrics that provide different informations. A correlation matrix or principal component analysis (PCA) can be used to see relationships between metrics. </p>
+<p>These three metrics are one possible choice. Any raster describing forest conditions can be used as segmentation input, and the chosen layers determine where boundaries are drawn. Adding a terrain moisture index, for example, tends to separate stands growing on contrasting site conditions. Inputs should carry complementary information; a correlation matrix or a principal component analysis helps avoid redundant layers.</p>
+<div style="page-break-after: always;"></div>
 </section>
 </section>
 <section id="attribute-table" class="level1 unnumbered">
-<h1 class="unnumbered"><strong>3</strong> Construction of the polygon attribute table</h1>
+<h1 class="unnumbered"><strong>3</strong> Polygon attribution</h1>
+<p>Each polygon was attributed in two ways: by direct extraction from existing raster products, and by imputation for attributes that no raster describes.</p>
 <section id="attribute-table-data" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="attribute-table-data"><strong>3.1</strong> Input data</h2>
-<p>Most of the attributes are derived from external layers. The following layers were use :</p>
+<p><a href="#tbl-attribute-sources" class="quarto-xref">Table&nbsp;3</a> lists the layers used, which are shown for RMF in <a href="#fig-eFRI-attibute-table-data-1" class="quarto-xref">Figure&nbsp;5</a> to <a href="#fig-eFRI-attibute-table-data-8" class="quarto-xref">Figure&nbsp;12</a>.</p>
+<div id="tbl-attribute-sources" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-attribute-sources-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3. Raster layers used to attribute the polygons.
+</figcaption>
+<div aria-describedby="tbl-attribute-sources-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Source</th>
+<th>Resolution</th>
+<th>Period</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Land cover</td>
+<td>Ontario Land Cover Compilation v2.0</td>
+<td>15 m</td>
+<td>Imagery 1999–2011</td>
+</tr>
+<tr class="even">
+<td>Forest age</td>
+<td>NTEMS forest age (Maltman et al., 2023)</td>
+<td>30 m</td>
+<td>2022</td>
+</tr>
+<tr class="odd">
+<td>Fire and harvest</td>
+<td>NTEMS disturbance maps (Hermosilla et al., 2016)</td>
+<td>30 m</td>
+<td>1985–2022</td>
+</tr>
+<tr class="even">
+<td>Volume, QMDBH, stem density, basal area</td>
+<td>Ontario Ministry of Natural Resources, FRI leaf-on LiDAR forest inventory attributes</td>
+<td>20 m</td>
+<td>2018 (RMF), 2022 (OVF)</td>
+</tr>
+<tr class="odd">
+<td>Height, canopy cover</td>
+<td>SPL metrics (z_p95, z_above2)</td>
+<td>20 m</td>
+<td>2018 (RMF), 2022 (OVF)</td>
+</tr>
+<tr class="even">
+<td>Slope, soil moisture</td>
+<td>Digital terrain model from the provincial SPL data; SAGA wetness index</td>
+<td>20 m</td>
+<td>Same as SPL</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Land cover.</strong> The <a href="https://www.arcgis.com/home/item.html?id=7aa998fdf100434da27a41f1c637382c">Ontario Land Cover Compilation v2.0</a> merges provincial land cover products into 27 classes, derived from Landsat imagery acquired between 1999 and 2011. It was used to estimate the forested proportion and the dominant land cover of each polygon.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-eFRI-attibute-table-data-1" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -426,15 +533,13 @@ Figure&nbsp;3. Third metric used for “SPL only” model : skewness of returns 
 <img src="data_and_method_files/figure-html/fig-eFRI-attibute-table-data-1-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibute-table-data-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4. Landcover from Ontario Land Cover Compilation Version 2.0.
+Figure&nbsp;5. Land cover from the Ontario Land Cover Compilation v2.0.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>This layer come from <a href="https://opendata.rcmrd.org/documents/7aa998fdf100434da27a41f1c637382c/about">Ontario Land Cover Compilation Version 2.0</a>. This landcover layer was made from numerous Landsat-7 ETM and Landsat-5 TM satellite images acquired between 1999 and 2011. A mix of supervised and unsupervised classification was use to produce the 27 land cover type.</p>
-<p>The following tree layers are part of the <a href="https://opendata.nfis.org/mapserver/nfis-change_eng.html">National Terrestrial Ecosystem Monitoring System (NTEMS) for Canada</a> and are produced by Canadian Forest Service.</p>
-<p>The forest age provides a 30-m resolution forest age map of Canada (2022 as reference), derived from Landsat time series (disturbance detection, surface reflectance composites, forest structure) and MODIS Gross Primary Production. Age is estimated via a hierarchical approach: direct detection from mapped disturbances (highest accuracy), spectral recovery modeling informed by forest succession where disturbance timing is inferred rather than observed, and inverted allometric equations calibrated against realized height and growth-and-yield models where no disturbance evidence exists (86.6% of area). Stands &gt;150 years old are aggregated into a single old-growth class. See <a href="https://www.sciencedirect.com/science/article/pii/S0034425723000809?via%3Dihub">Maltman et al.&nbsp;(2023)</a> for full methodology and NFI validation.</p>
+<p><strong>Forest age.</strong> The forest age map of the National Terrestrial Ecosystem Monitoring System (<a href="https://opendata.nfis.org/mapserver/nfis-change_eng.html">NTEMS</a>) gives stand age in 2022 at 30 m resolution across Canada (<a href="https://www.sciencedirect.com/science/article/pii/S0034425723000809">Maltman et al., 2023</a>). Age is derived directly from mapped disturbances where available, from spectral recovery after disturbance where the disturbance date is inferred, and otherwise from height and growth models (86.6% of the forested area). Stands older than 150 years are grouped in a single class.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-eFRI-attibute-table-data-2" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -443,13 +548,13 @@ Figure&nbsp;4. Landcover from Ontario Land Cover Compilation Version 2.0.
 <img src="data_and_method_files/figure-html/fig-eFRI-attibute-table-data-2-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibute-table-data-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5. Forest age in 2022 from National Terrestrial Ecosystem Monitoring System (NTEMS) for Canada.
+Figure&nbsp;6. Forest age in 2022 from the National Terrestrial Ecosystem Monitoring System (NTEMS).
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The forest fire and harvest layers maps the year of greatest disturbance for each pixel across Canada’s 650-million-hectare forested ecosystems, covering 38 years (1985-2022) at 30-m resolution. It’s built from an automated, spatially consistent Landsat time-series pipeline for detecting stand-replacing disturbances, from <a href="https://www.tandfonline.com/doi/full/10.1080/17538947.2016.1187673">Hermosilla et al.&nbsp;(2016)</a>.</p>
+<p><strong>Fire and harvest.</strong> The NTEMS disturbance maps give, for each 30 m pixel, the year of the main stand-replacing fire or harvest between 1985 and 2022, detected automatically from Landsat time series (<a href="https://www.tandfonline.com/doi/full/10.1080/17538947.2016.1187673">Hermosilla et al., 2016</a>).</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-eFRI-attibute-table-data-3" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -458,7 +563,7 @@ Figure&nbsp;5. Forest age in 2022 from National Terrestrial Ecosystem Monitoring
 <img src="data_and_method_files/figure-html/fig-eFRI-attibute-table-data-3-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibute-table-data-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6. Forest fires from 1985 to 2022 from National Terrestrial Ecosystem Monitoring System (NTEMS) for Canada.
+Figure&nbsp;7. Year of stand-replacing fires, 1985–2022 (NTEMS).
 </figcaption>
 </figure>
 </div>
@@ -472,13 +577,13 @@ Figure&nbsp;6. Forest fires from 1985 to 2022 from National Terrestrial Ecosyste
 <img src="data_and_method_files/figure-html/fig-eFRI-attibute-table-data-4-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibute-table-data-4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7. Forest harvests from 1985 to 2022 from National Terrestrial Ecosystem Monitoring System (NTEMS) for Canada.
+Figure&nbsp;8. Year of harvests, 1985–2022 (NTEMS).
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The four following layers come from […]</p>
+<p><strong>Enhanced forest inventory (EFI) attributes.</strong> Merchantable volume, quadratic mean diameter, stem density and basal area come from the forest inventory attribute rasters produced by the Ontario Ministry of Natural Resources from provincial SPL data, as part of the <a href="https://data.ontario.ca/dataset/forest-resources-inventory-leaf-on-lidar">Forest Resources Inventory leaf-on LiDAR</a> program (2018 for RMF, 2022 for OVF). Slope and soil moisture were derived from the digital terrain model of the same SPL data.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-eFRI-attibute-table-data-5" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -487,7 +592,7 @@ Figure&nbsp;7. Forest harvests from 1985 to 2022 from National Terrestrial Ecosy
 <img src="data_and_method_files/figure-html/fig-eFRI-attibute-table-data-5-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibute-table-data-5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8. Merchantable volume per hectare (m³/ha).
+Figure&nbsp;9. Merchantable volume (m³/ha).
 </figcaption>
 </figure>
 </div>
@@ -501,7 +606,7 @@ Figure&nbsp;8. Merchantable volume per hectare (m³/ha).
 <img src="data_and_method_files/figure-html/fig-eFRI-attibute-table-data-6-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibute-table-data-6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9. Quadratic mean diameter at breast height (cm).
+Figure&nbsp;10. Quadratic mean diameter at breast height (cm).
 </figcaption>
 </figure>
 </div>
@@ -515,7 +620,7 @@ Figure&nbsp;9. Quadratic mean diameter at breast height (cm).
 <img src="data_and_method_files/figure-html/fig-eFRI-attibute-table-data-7-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibute-table-data-7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10. Number of stems with DBH &gt; 7.1 cm per ha.
+Figure&nbsp;11. Stem density (stems/ha).
 </figcaption>
 </figure>
 </div>
@@ -529,7 +634,7 @@ Figure&nbsp;10. Number of stems with DBH &gt; 7.1 cm per ha.
 <img src="data_and_method_files/figure-html/fig-eFRI-attibute-table-data-8-1.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eFRI-attibute-table-data-8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11. Basal area (m²/ha), tree cross sectional area (approximated as a circle) at breast height.
+Figure&nbsp;12. Basal area (m²/ha).
 </figcaption>
 </figure>
 </div>
@@ -537,95 +642,238 @@ Figure&nbsp;11. Basal area (m²/ha), tree cross sectional area (approximated as 
 </div>
 </section>
 <section id="attribute-table-assignment" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="attribute-table-assignment"><strong>3.2</strong> Direct assignment of available forest attributes</h2>
-<p>Extraction and aggregation of forest attributes from available geospatial datasets</p>
-<p>The second step is to build attribute table with all pertinent attributes that forest maps have.</p>
-<p>Here are listed the extracted attributes that lies for each polygons of automated stand polygons :</p>
-<ul>
-<li><p>Source of data (SOURCE) → eFRI for enhance Forest Ressources Inventory;</p></li>
-<li><p>Year of produced data (YRSOURCE) → Current year, 2026 for available automated stand delineation;</p></li>
-<li><p>Area (AREA) → Area (m²);</p></li>
-<li><p>Perimeter (PERIMETER) → Perimeter (m);</p></li>
-<li><p>Proportion forested (PROPFORESTED) → Proportion (%) of polygon that are forested based on landcover raster where theses class are considered forest ones : Sparse Treed, Treed Upland, Deciduous Treed, Mixed Treed, Coniferous Treed, Plantations Treed Cultivated, Hedge Rows and Tallgrass Woodland;</p></li>
-<li><p>Most frequent landcover type (POLYTYPE) → The most frequent landcover class based on landcover raster;</p></li>
-<li><p>Most frequent landcover proportion (POLYTYPEPROP) → The proportion (%) of the most frequent landcover class based on landcover raster;</p></li>
-<li><p>Forest age (AGE) → Median forest age (year) at year of produced data. Pixels burned or harvested between 1985 and 2022 take the time since that disturbance (fire and harvest layers); other pixels take the age of the forest age raster layer brought forward to the year of produced data;</p></li>
-<li><p>Year of last disturbance (YRDEP) → Year of the last disturbance where at least 80 % of polygon stand was affected;</p></li>
-<li><p>Type of last disturbance (DEPTYPE) → Type of disturbance : FIRE or HARVEST;</p></li>
-<li><p>Proportion of last disturbance (DEPPROP) → Proportion (%) of the last disturbance;</p></li>
-<li><p>Year of most widespread harvest (YRHARVEST) → Year where a harvest covered the largest proportion of stand polygon;</p></li>
-<li><p>Proportion of most widespread harvest (HARVESTPROP) → Proportion (%) of the harvest at the year where it covered the largest proportion of stand polygon;</p></li>
-<li><p>Year of most widespread forest fire (YRFIRE) → Year where a fire covered the largest proportion of stand polygon;</p></li>
-<li><p>Proportion of most widespread forest fire (FIREPROP) → Proportion (%) of the fire at the year where it covered the largest proportion of stand polygon;</p></li>
-<li><p>Merchantable volume per hectare (VMERCH_HA) → Merchantable volume (m³/ha)</p></li>
-<li><p>Quadratic mean diameter at breast height (QMDBH) → Quadratic mean diameter at breast height (cm)</p></li>
-<li><p>Number of stems (DENS) → Number of stems with DBH &gt; 7.1 cm per ha</p></li>
-<li><p>Basal area per hectare (BA_HA) → Basal area (m²/ha), tree cross sectional area (approximated as a circle) at breast height</p></li>
-<li><p>Height of forest stand (HEIGHT) → Height (m) of forest stand based on median z_p95</p></li>
-<li><p>Canopy cover (CANOPY_COVER) → Canopy cover based on median z_above2</p></li>
-<li><p>Median slope (SLOPE) → Median slope (%)</p></li>
-<li><p>Soil moisture (MOISTURE) → Soil moisture based on SAGA wetness index</p></li>
-</ul>
+<h2 class="unnumbered anchored" data-anchor-id="attribute-table-assignment"><strong>3.2</strong> Attributes extracted for each polygon</h2>
+<p><a href="#tbl-attributes" class="quarto-xref">Table&nbsp;4</a> lists the attributes assigned to each automated polygon. Field names follow FRI conventions where possible. This table also serves as the data dictionary of the final layers.</p>
+<div id="tbl-attributes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-attributes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4. Attributes assigned to each automated polygon. <sup>1</sup> Sparse Treed, Treed Upland, Deciduous Treed, Mixed Treed, Coniferous Treed, Plantations – Treed Cultivated, Hedge Rows and Tallgrass Woodland. <sup>2</sup> Definitions of the enhanced forest inventories used to compute polygon values, which were built in both FMUs from Vegetation Sampling Network (VSN) plots measured with the same protocol (Queinnec et al., 2022).
+</figcaption>
+<div aria-describedby="tbl-attributes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Description</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SOURCE</td>
+<td>Data source (“eFRI”)</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>YRSOURCE</td>
+<td>Year the polygon layer was produced (2026)</td>
+<td>year</td>
+</tr>
+<tr class="odd">
+<td>AREA</td>
+<td>Polygon area</td>
+<td>m²</td>
+</tr>
+<tr class="even">
+<td>PERIMETER</td>
+<td>Polygon perimeter</td>
+<td>m</td>
+</tr>
+<tr class="odd">
+<td>PROPFORESTED</td>
+<td>Share of the polygon in forested land cover classes<sup>1</sup></td>
+<td>%</td>
+</tr>
+<tr class="even">
+<td>POLYTYPE</td>
+<td>Most frequent land cover class</td>
+<td>class</td>
+</tr>
+<tr class="odd">
+<td>POLYTYPEPROP</td>
+<td>Share of the polygon in the most frequent land cover class</td>
+<td>%</td>
+</tr>
+<tr class="even">
+<td>AGE</td>
+<td>Median stand age in YRSOURCE. Pixels burned or harvested since 1985 take the time since that disturbance; other pixels take the NTEMS age brought forward to YRSOURCE</td>
+<td>years</td>
+</tr>
+<tr class="odd">
+<td>YRDEP</td>
+<td>Year of the last disturbance affecting at least 80% of the polygon</td>
+<td>year</td>
+</tr>
+<tr class="even">
+<td>DEPTYPE</td>
+<td>Type of the last disturbance (FIRE or HARVEST)</td>
+<td>class</td>
+</tr>
+<tr class="odd">
+<td>DEPPROP</td>
+<td>Share of the polygon affected by the last disturbance</td>
+<td>%</td>
+</tr>
+<tr class="even">
+<td>YRHARVEST</td>
+<td>Year of the harvest covering the largest share of the polygon</td>
+<td>year</td>
+</tr>
+<tr class="odd">
+<td>HARVESTPROP</td>
+<td>Share of the polygon covered by that harvest</td>
+<td>%</td>
+</tr>
+<tr class="even">
+<td>YRFIRE</td>
+<td>Year of the fire covering the largest share of the polygon</td>
+<td>year</td>
+</tr>
+<tr class="odd">
+<td>FIREPROP</td>
+<td>Share of the polygon covered by that fire</td>
+<td>%</td>
+</tr>
+<tr class="even">
+<td>VMERCH_HA</td>
+<td>Merchantable stem volume, from a 0.1 m stump to a 10 cm top diameter<sup>2</sup></td>
+<td>m³/ha</td>
+</tr>
+<tr class="odd">
+<td>QMDBH</td>
+<td>Quadratic mean diameter at breast height</td>
+<td>cm</td>
+</tr>
+<tr class="even">
+<td>DENS</td>
+<td>Stem density, trees with DBH &gt; 7.1 cm<sup>2</sup></td>
+<td>stems/ha</td>
+</tr>
+<tr class="odd">
+<td>BA_HA</td>
+<td>Basal area</td>
+<td>m²/ha</td>
+</tr>
+<tr class="even">
+<td>HEIGHT</td>
+<td>Stand height, median of z_p95</td>
+<td>m</td>
+</tr>
+<tr class="odd">
+<td>CANOPY_COVER</td>
+<td>Canopy cover, median of z_above2</td>
+<td>%</td>
+</tr>
+<tr class="even">
+<td>SLOPE</td>
+<td>Median slope</td>
+<td>%</td>
+</tr>
+<tr class="odd">
+<td>MOISTURE</td>
+<td>Soil moisture, SAGA wetness index</td>
+<td>index</td>
+</tr>
+<tr class="even">
+<td>FUNCTIONAL_GROUP_3</td>
+<td>Functional group, kNN imputation from the FRI: Softwood (≥ 70% coniferous species), Hardwood (≥ 70% deciduous species) or Mixedwood (other compositions), following Queinnec et al.&nbsp;(2022)</td>
+<td>class</td>
+</tr>
+<tr class="odd">
+<td>SP_NO_1</td>
+<td>Leading species (FRI species code), kNN imputation from the FRI</td>
+<td>code</td>
+</tr>
+<tr class="even">
+<td>SP_NO_2</td>
+<td>Second species (FRI species code), kNN imputation from the FRI</td>
+<td>code</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
 </section>
 <section id="imputation" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="imputation"><strong>3.3</strong> Imputation using a k-nearest neighbour (kNN) approach</h2>
-<p>Some attributes can’t be directly extracted from a raster layer containing the information. For example, there is still no layer describing tree species across Ontario. For this task, <a href="https://www.sciencedirect.com/science/article/pii/S0034425721001954?via%3Dihub">k-nearest neighbor (kNN) imputation</a> can be used to infer what would be some attributes. This widely used method use similarity between variables from two different datasets. In order to fill a missing data, the algorithm identifies the k most similar observations based on distance of common variables. The missing values are then estimated using the corresponding values from these neighbors, often by taking their mean (for numerical variables) or mode (for categorical variables).</p>
-<p>To identify the most suitable metrics for kNN imputation, a performance analysis was conducted using all possible combinations of five uncorrelated metrics. The combinaison with the highest accuracy was retain as the one using the best metrics. This analysis was done for each variable being imputed and each forest. This analysis evaluated, for each combination, how accurately the imputed values matched the observed values of the photo-interpreted forest inventory polygons. First of all, polygons intersecting a fire or a harvest whose year falls between the year of photo-interpretation and the year of LiDAR acquisition were removed. Indeed the photo-intepreted polygons no longer describe what the LiDAR metrics saw. Secondly, only forested polygon were retain by applying four filters. The polygons where column “POLYTYPE” was “FOR” were retain, where the proportion forested was higher than 50 % based on landcover raster, where the z_p95 was higher or equal than 5 m and where pz_above2 was higher or equal than 0,5. Finally, to filter correlated metrics, clustering was performed with of a threshold of 0,8. For every metric of a cluster, a one-way ANOVA was run with the imputed variable in order to keep the metric with the highest F-value inside each cluster. Depending of the variable being imputed, 7865 or 9633 combinations of five metrics were tested. Therefore, the optimal combination of metrics depends on the specific variable being imputed. In addition, for each of these 5 metrics, the X and Y coordinates of polygon centroid have been used for the imputation.</p>
+<h2 class="unnumbered anchored" data-anchor-id="imputation"><strong>3.3</strong> Imputation of species composition</h2>
+<p>No raster currently describes species composition across Ontario. Species attributes were therefore estimated by <a href="https://www.sciencedirect.com/science/article/pii/S0034425721001954">k-nearest neighbour (kNN) imputation</a>: each new polygon receives the attribute values of the most similar FRI polygons, similarity being measured on LiDAR metrics and on location (polygon centroid coordinates). Categorical attributes, such as the leading species, take the most frequent value among neighbours; numeric attributes take their mean.</p>
+<p>The imputation was set up separately for each FMU and each imputed attribute:</p>
+<ol type="1">
+<li><strong>Reference polygons.</strong> FRI polygons affected by a fire or harvest between photo-interpretation and the SPL acquisition were removed, since their FRI description no longer matched the LiDAR data. Only forested polygons were kept: POLYTYPE equal to FOR, more than 50% forested land cover, z_p95 of at least 5 m and z_above2 of at least 0.5.</li>
+<li><strong>Candidate metrics.</strong> Correlated LiDAR metrics were grouped (correlation threshold of 0.8). In each group, the metric most strongly related to the imputed attribute (highest one-way ANOVA F-value) was kept.</li>
+<li><strong>Selection of the best combination.</strong> All combinations of five candidate metrics (7,865 or 9,633 combinations, depending on the attribute) were tested, each together with the centroid coordinates. The combination that best reproduced the FRI values was retained.</li>
+</ol>
+<p>Imputation accuracy is reported in <a href="./project_outputs.html#attribute-table-results-imputation">Project outputs</a>.</p>
+<div style="page-break-after: always;"></div>
 </section>
 </section>
 <section id="performance-assessment" class="level1 unnumbered">
 <h1 class="unnumbered"><strong>4</strong> Performance assessment</h1>
-<p>In an inventory setting, useful delineations should produce units that are internally homogeneous with respect to key forest attributes, distinct from neighbouring units, and delimited in ways that correspond to real structural changes across the landscape. Existing studies have shown that remotely sensed segmentation can generate relatively homogeneous units, but fewer have evaluated these complementary properties together, particularly in direct comparison with conventional photo-interpreted forest inventory maps.</p>
-<p>Rather than focusing solely on within-unit homogeneity, we also examine whether delineations partition structural variability effectively and whether their mapped limits correspond to independently detected structural transitions. Such an evaluation is especially relevant if Automated stand delineations are to complement, or partially replace, conventional photo-interpreted inventory maps while offering gains in consistency, reproducibility, and update frequency.</p>
-<p>In section, we evaluate the performance of automated stand delineations derived from multiple remotely sensed data sources relative to conventional photo-interpreted forest inventory maps. Using high-resolution spatial forest attributes as an independent reference, we assess whether alternative delineation approaches produce structurally homogeneous stands, partition forest landscapes into distinct structural units, and correspond to independently detected structural transitions. The analysis is intended to determine whether Automated stand delineations can provide a practical and objective basis for updating stand boundaries in operational forest inventories.</p>
-<p>The next three analysis were conducted within the restricted 50-ha validation area to ensure independency of result. The figure of the study area show the 50-ha validation areas within each Forest Managenemnt Unit.</p>
-<section id="methods-reference-forest-attribute" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="methods-reference-forest-attribute"><strong>4.1</strong> Reference forest attribute layers</h2>
-<p>Spatial forest attributes layers were generated using a Random Forest models calibrated with field inventory plots (Breiman, 2001; White et al., 2013; Cosenza et al., 2021). Independent Random Forest models were calibrated for each of the 8 validations area and each of the forest attributes. It had been assumed that theses areas have distinct structural and composition relationships (REF). The following modeled forest attributes were chosen to represent complementary dimensions of stand structure :</p>
-<ul>
-<li>Merchantable volume</li>
-<li>Stem density</li>
-<li>Quadratic mean diameter at breast height (QMDBH)</li>
-</ul>
-<p>Models were generated using different LiDAR data of the one used to produce the automated stand delineations. This independant LiDAR data was collected in the field using a drone. Models were calibrated with ULS-derived metrics extracted over a circular 400 m² area at the location of each plot. To avoid using colinear metrics and limit model complexity, the 35 ULS initial selected metrics were grouped using an unsupervised clustering. One metric per cluster was choose yielding 18 candidate metrics.</p>
-<p>Random forest importance was computed with a 5-fold cross-validation framework repeated 10 times. Metrics were iteratively removed based on their permutation-based importance. At each iteration and before the elimitation of the least important variable, RMSE of the model was computed. The final selected model was to one with the lowest cross-validated RMSE.</p>
-<p>The final model was applied wall-to-wall within each validation area. A buffered area-based approach was used to produce metrics required for the models (Roussel 2026; Roussel et al., 2020). With this method, metrics are calculated at a resolution of 1 m, but using a 20 m by 20 m moving window. The size of the windows allows to keep consistency between the LiDAR predictors and the field plot metrics used to calibrate the random forest models. The buffered area-based approach allows to produced detailed forest attributes as input in the performance assessment. The forest attributes used for the performance assessment were therefore at a resolution of 1 m.</p>
-<p>An additional attribute was the canopy height which was described by the z_p90.</p>
+<p>The automated delineations were compared with the FRI polygons using three questions that a forest manager might ask of any stand map:</p>
+<ol type="1">
+<li><strong>Internal homogeneity:</strong> are stands internally uniform?</li>
+<li><strong>Partitioning of variability:</strong> do stands separate areas that differ in structure?</li>
+<li><strong>Boundary correspondence:</strong> are boundaries drawn where forest structure actually changes?</li>
+</ol>
+<p>Answering these questions requires reference data that are independent of both the FRI and the SPL data used for segmentation. Reference layers were therefore produced from drone LiDAR and field plots in four 50-ha validation areas per FMU (see the <a href="./index.html#introduction-study-area">study area map</a>), and all assessments were carried out within these areas.</p>
+<section id="methods-reference-data" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="methods-reference-data"><strong>4.1</strong> Reference data</h2>
+<p>Four 50-ha validation areas were selected in each FMU to include several stands and boundaries typical of the unit: tolerant hardwood, hemlock, white pine, oak and intolerant hardwood stands in OVF, and jack pine, spruce, lowland conifer, hardwood and mixedwood stands in RMF.</p>
+<p>In June (RMF) and July 2025 (OVF), each validation area was scanned by drone LiDAR, producing point clouds with an average density of about 540 points/m², more than ten times denser than the provincial SPL data. Field plots (400 m²) were measured right after the flights, in the validation areas and in neighbouring stands, at locations chosen to cover the range of forest structures present.</p>
+<p>Following the area-based approach used in enhanced forest inventories (White et al., 2013), random forest models related plot measurements to drone LiDAR metrics, separately for each FMU, with predictors selected by the VSURF procedure (Genuer et al., 2015). The models predicted the three attributes used in the assessment, merchantable volume, quadratic mean diameter (QMDBH) and stem density, using 29 plots in RMF and 31 in OVF. In cross-validation, the R² between observed and predicted values ranged from 0.72 to 0.82 in RMF and from 0.69 to 0.71 in OVF, with relative errors (RMSE) of 11% to 27% in RMF and 33% to 49% in OVF, where forests are more diverse. Canopy height was measured directly from the drone LiDAR (90th percentile of return heights). Applied to every 1 m pixel of the validation areas, the models produced detailed reference maps that are independent of both the FRI and the SPL data used for segmentation.</p>
 </section>
 <section id="partitioning-forest-attribute-variability" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="partitioning-forest-attribute-variability"><strong>4.2</strong> Partitioning of forest-attribute variability</h2>
-<p>The proportion of variance explained (PVE) evaluates how well the segmentation partitions the landscape by comparing the variability within each resulting polygon to the total variability across the sector :</p>
+<h2 class="unnumbered anchored" data-anchor-id="partitioning-forest-attribute-variability"><strong>4.2</strong> Partitioning of forest attribute variability</h2>
+<p>The proportion of variance explained (PVE) measures how much of the variation of a reference attribute within a validation area is explained by differences between polygons:</p>
 <p><span class="math display">\[
 PVE = 1 - \frac{SS_{\text{within}}}{SS_{\text{total}}}
 \]</span></p>
-<p>For each polygon created by the segmentation, SSwithin is the sum of squared deviations between the pixel values it contains and that polygon’s own mean, while SStotal is the sum of squared deviations between all pixel values across the sector and the sector’s global mean. A higher PVE indicates that the polygons produced by the segmentation better explain the spatial variability of the sector, reflecting a stronger partitioning of the landscape into distinct, internally homogeneous units. It evaluate the extent to which different delineations partition forest landscapes into distinct structural units, capturing spatial variability in forest attributes.</p>
+<p>where SS<sub>within</sub> is the sum of squared differences between each pixel and the mean of its polygon, and SS<sub>total</sub> is the sum of squared differences between each pixel and the mean of the validation area. PVE ranges from 0 to 1. A high value means that polygons separate areas with different structure, so that most of the variation occurs between polygons rather than within them. As for wSD below, only polygons with at least 1 ha inside the validation areas were included.</p>
 </section>
 <section id="internal-polygon-homogeneity" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="internal-polygon-homogeneity"><strong>4.3</strong> Internal polygon homogeneity</h2>
-<p>The area-weighted mean of within-polygon standard deviations (wSD) assesses the internal homogeneity of polygons by computing the area-weighted average of the standard deviation of each predicted attribute across all stands, calculated as the sum of each stand’s area multiplied by its standard deviation, divided by the total area :</p>
+<p>Internal homogeneity was measured by the area-weighted mean of within-polygon standard deviations (wSD):</p>
 <p><span class="math display">\[
-wSD_v = \left| \frac{\sum_{i=1}^{n} a_i \times SD_i}{\sum_{i=1}^{n} a_i} \right|
+wSD = \frac{\sum_{i=1}^{n} a_i \times SD_i}{\sum_{i=1}^{n} a_i}
 \]</span></p>
-<p>A lower weighted standard deviation indicates that stands are more internally uniform, with less variability in predicted attribute values within their boundaries. It assess the internal structural homogeneity of stands produced.</p>
+<p>where a<sub>i</sub> is the area of polygon <em>i</em> within the validation area and SD<sub>i</sub> is the standard deviation of the reference attribute within that polygon. Only polygons with at least 1 ha inside the validation area were included, and values were averaged over the four validation areas of each FMU. A lower wSD means more uniform stands.</p>
 </section>
 <section id="correspondence-structural-transition" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="correspondence-structural-transition"><strong>4.4</strong> Correspondence of stand boundaries with structural transitions</h2>
-<p>This analysis allows to assess the spatial accuracy of mapped boundaries by comparing them with independently detected structural transitions in forest attributes. A split moving window analysis was used to detect structural transitions from different high-resolution reference forest-attribute metrics. The metrics evaluated was canopy height described by z_p90, merchantable volume per hectare, quadratic mean diameter and stem density. This analysis detect spatial transition using a centered two-sided moving window along a transect. By comparing each side of the window, it is possible to highlight dissimilarity between each side. Locations where the dissimilarity is high are identified as potential transitions. These transitions can be used as an independent reference against which mapped boundaries from each delineation approach were compared. The F1-score was used for accuracy assessment.</p>
-<p>The F1-score can be computed as follows :</p>
+<p>Boundary correspondence was assessed by first detecting structural transitions directly in the reference layers, then checking whether stand boundaries fall at these transitions. The analysis was run separately for each reference attribute, using a split moving window (SMW) approach:</p>
+<ol type="1">
+<li><strong>Transects.</strong> In each validation area, a grid of 72 transects (36 north–south and 36 east–west, about 20 m apart) was laid over the reference layers. Along each transect, attribute values were averaged over 10 m on each side of the line, which smooths out very local features such as a single canopy gap.</li>
+<li><strong>Detection of transitions.</strong> A 20 m window was moved along each transect, one metre at a time. At each position, the mean attribute value over the 10 m before the position was compared with the mean over the 10 m after it. Positions where this difference was exceptionally large, above the 95th percentile of all values in the FMU, were flagged as structural transitions, keeping only the strongest transition within any 40 m stretch.</li>
+<li><strong>Matching with stand boundaries.</strong> Each point where a transect crosses a stand boundary (smoothed polygons, as delivered) was matched with the nearest detected transition within 20 m, which corresponds to the pixel size of the segmentation inputs. Each transition could be matched with only one boundary crossing, and vice versa.</li>
+</ol>
+<p>Agreement was then summarized by three statistics for each FMU, attribute and delineation:</p>
+<ul>
+<li><strong>Precision:</strong> the proportion of stand boundaries located at a detected transition;</li>
+<li><strong>Recall:</strong> the proportion of detected transitions captured by a stand boundary;</li>
+<li><strong>F1-score:</strong> the harmonic mean of precision and recall, which balances the two.</li>
+</ul>
 <p><span class="math display">\[
 F_1 = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
 \]</span></p>
-<p>The F1-score summarized the balance between precision and recall :</p>
-<p><span class="math display">\[
-\text{Precision} = \frac{\text{True Positive}}{\text{True Positive} + \text{False Positive}}
-\]</span></p>
-<p><span class="math display">\[
-\text{Recall} = \frac{\text{True Positive}}{\text{True Positive} + \text{False Negative}}
-\]</span></p>
-<p>In order to compute precision and recall a value of 1 m was used as the spatial matching tolerance between automated polygon boundaries and potential transitions. True positives are automated polygon boundaries that matched a potential transitions, False positive are actual automated polygon boundaries where no potential transitions have been found and False negative are detected potential transitions where no automated polygon boundaries was mapped.</p>
-
-
+<p>Results are expressed as the percentage change in F1-score of each automated delineation relative to the FRI, for the same attribute. A sensitivity analysis varied the window size (10, 20, 30 or 40 m), the lateral averaging (none, 5 m or 10 m on each side) and the matching tolerance (5, 10 or 20 m). These settings changed the size of the differences between delineations, but not their ranking: averaged over the four attributes, the delineations ranked in the same order in all 36 combinations of settings, in both FMUs.</p>
 </section>
+</section>
+<section id="references" class="level1 unnumbered">
+<h1 class="unnumbered">References</h1>
+<p>Genuer, R., Poggi, J.-M., &amp; Tuleau-Malot, C. (2015). VSURF: An R package for variable selection using random forests. <em>The R Journal</em>, 7(2), 19–33. <a href="https://doi.org/10.32614/RJ-2015-018" class="uri">https://doi.org/10.32614/RJ-2015-018</a></p>
+<p>Hermosilla, T., Wulder, M. A., White, J. C., Coops, N. C., Hobart, G. W., &amp; Campbell, L. B. (2016). Mass data processing of time series Landsat imagery: pixels to data products for forest monitoring. <em>International Journal of Digital Earth</em>, 9(11), 1035–1054. <a href="https://doi.org/10.1080/17538947.2016.1187673" class="uri">https://doi.org/10.1080/17538947.2016.1187673</a></p>
+<p>Maltman, J. C., Hermosilla, T., Wulder, M. A., Coops, N. C., &amp; White, J. C. (2023). Estimating and mapping forest age across Canada’s forested ecosystems. <em>Remote Sensing of Environment</em>, 290, 113529. <a href="https://doi.org/10.1016/j.rse.2023.113529" class="uri">https://doi.org/10.1016/j.rse.2023.113529</a></p>
+<p>Queinnec, M., Coops, N. C., White, J. C., McCartney, G., &amp; Sinclair, I. (2022). Developing a forest inventory approach using airborne single photon lidar data: from ground plot selection to forest attribute prediction. <em>Forestry</em>, 95(3), 347–362. <a href="https://doi.org/10.1093/forestry/cpab051" class="uri">https://doi.org/10.1093/forestry/cpab051</a></p>
+<p>Roussel, J.-R., Auty, D., Coops, N. C., Tompalski, P., Goodbody, T. R. H., Sánchez Meador, A., Bourdon, J.-F., de Boissieu, F., &amp; Achim, A. (2020). lidR: An R package for analysis of Airborne Laser Scanning (ALS) data. <em>Remote Sensing of Environment</em>, 251, 112061. <a href="https://doi.org/10.1016/j.rse.2020.112061" class="uri">https://doi.org/10.1016/j.rse.2020.112061</a></p>
+<p>White, J. C., Wulder, M. A., Varhola, A., Vastaranta, M., Coops, N. C., Cook, B. D., Pitt, D., &amp; Woods, M. (2013). <em>A best practices guide for generating forest inventory attributes from airborne laser scanning data using an area-based approach</em> (Version 2.0). Information Report FI-X-10. Natural Resources Canada, Canadian Forest Service, Canadian Wood Fibre Centre.</p>
+
+
 </section>
 
 </main> <!-- /main -->

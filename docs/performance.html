@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-10-27">
+
+<title>Delineation performance – Ontario eFRI</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a0f9fd0d421825b736dc1bbcbcba2219.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Ontario eFRI</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Introduction</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./data_and_method.html"> 
+<span class="menu-text">Data &amp; Methods</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./project_outputs.html"> 
+<span class="menu-text">Project outputs</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./performance.html" aria-current="page"> 
+<span class="menu-text">Delineation performance</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./recommendations.html"> 
+<span class="menu-text">Recommendations</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./segmentation_parameters_optimisation.html"> 
+<span class="menu-text">Appendix A</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#performance-at-a-glance" id="toc-performance-at-a-glance" class="nav-link active" data-scroll-target="#performance-at-a-glance"><strong>1</strong> At a glance</a></li>
+  <li><a href="#performance-assessment-visual" id="toc-performance-assessment-visual" class="nav-link" data-scroll-target="#performance-assessment-visual"><strong>2</strong> Visual comparison</a></li>
+  <li><a href="#partitioning-forest-attribute-variability" id="toc-partitioning-forest-attribute-variability" class="nav-link" data-scroll-target="#partitioning-forest-attribute-variability"><strong>3</strong> Do stands separate different forest?</a></li>
+  <li><a href="#internal-polygon-homogeneity" id="toc-internal-polygon-homogeneity" class="nav-link" data-scroll-target="#internal-polygon-homogeneity"><strong>4</strong> Are stands uniform?</a></li>
+  <li><a href="#correspondence-structural-transition" id="toc-correspondence-structural-transition" class="nav-link" data-scroll-target="#correspondence-structural-transition"><strong>5</strong> Are boundaries in the right place?</a></li>
+  <li><a href="#performance-summary" id="toc-performance-summary" class="nav-link" data-scroll-target="#performance-summary"><strong>6</strong> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Delineation performance</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">October 27, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Automated delineations were compared with the FRI in the eight validation areas, using the detailed reference maps described in <a href="./data_and_method.html#performance-assessment">Data and Methods</a>. Three questions were asked of each stand map: do stands separate different forest, are stands uniform, and are boundaries in the right place?</p>
+<section id="performance-at-a-glance" class="level1 unnumbered">
+<h1 class="unnumbered"><strong>1</strong> At a glance</h1>
+<p><a href="#fig-summary" class="quarto-xref">Figure&nbsp;1</a> answers the three questions for each delineation. Points to the right of zero mean better than the FRI.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-summary" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/summary_figure.png" class="img-fluid figure-img" width="1090">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1. Performance of the three automated delineations relative to the FRI, for the three questions and both FMUs. Each dot is the mean over the four reference attributes; lines show the range across attributes. Detailed values are given in the following sections.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>SPL-based delineations are as good as or better than the FRI.</strong> Their dots sit at or to the right of zero for all three questions in OVF, and for the first two in RMF.</li>
+<li><strong>The largest gain is in boundary placement in OVF.</strong> In this mixed forest, where the FRI dates from around 1990, boundaries of SPL-based delineations matched structural changes 22% to 26% better than FRI boundaries, on average.</li>
+<li><strong>Sentinel-2 imagery alone is not enough.</strong> The “S2 only” delineation is worse than the FRI everywhere.</li>
+</ul>
+</section>
+<section id="performance-assessment-visual" class="level1 unnumbered">
+<h1 class="unnumbered"><strong>2</strong> Visual comparison</h1>
+<p><a href="#fig-visualisation-s1" class="quarto-xref">Figure&nbsp;2</a> (RMF) and <a href="#fig-visualisation-s7" class="quarto-xref">Figure&nbsp;3</a> (OVF) overlay the polygons of each delineation on aerial imagery (top row) and on the reference layers of canopy height, merchantable volume and stem density.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-visualisation-s1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-visualisation-s1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="performance_files/figure-html/fig-visualisation-s1-1.png" class="img-fluid figure-img" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-visualisation-s1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2. Validation area S1, Romeo Malette Forest: FRI polygons and the three automated delineations overlaid on aerial imagery (top row) and on the reference layers of canopy height, merchantable volume and stem density.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In the RMF validation area of <a href="#fig-visualisation-s1" class="quarto-xref">Figure&nbsp;2</a>, the canopy is closed and structural transitions are mostly gradual. The two SPL-based delineations closely follow the patch of tall, high-volume forest in the northeast and separate it from the lower, less-stocked stands to the south. The FRI and “S2 only” polygons capture the same general pattern, but several of their boundaries cut across height and volume gradients rather than following them. Stem density varies little in this area (about 1,500 to 1,900 stems/ha), so none of the delineations is strongly structured by it.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-visualisation-s7" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-visualisation-s7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="performance_files/figure-html/fig-visualisation-s7-1.png" class="img-fluid figure-img" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-visualisation-s7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3. Validation area S7, Ottawa Valley Forest: FRI polygons and the three automated delineations overlaid on aerial imagery (top row) and on the reference layers of canopy height, merchantable volume and stem density.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The OVF validation area of <a href="#fig-visualisation-s7" class="quarto-xref">Figure&nbsp;3</a> is more contrasted, with open wetlands and low vegetation alternating with tall, dense stands. All delineations, including the FRI, capture these main transitions. The SPL-based delineations further subdivide forested areas according to height and volume, for example by isolating the high-volume stand on the west side from the lower stands around it. The “S2 only” delineation mainly follows the contrast between open and forested areas and groups structurally different stands into larger polygons.</p>
+</section>
+<section id="partitioning-forest-attribute-variability" class="level1 unnumbered">
+<h1 class="unnumbered"><strong>3</strong> Do stands separate different forest?</h1>
+<p><a href="#fig-pve" class="quarto-xref">Figure&nbsp;4</a> shows how much more, or less, of the variation of each reference attribute is explained by the polygons of each delineation, compared with FRI polygons.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-pve" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="performance_files/figure-html/fig-pve-1.png" class="img-fluid figure-img" width="940">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pve-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4. Difference in proportion of variance explained (PVE, percentage points) between each automated delineation and the FRI. Positive values mean that polygons explain more of the variation of the reference attribute than FRI polygons. Canopy height is the 90th percentile of drone LiDAR return heights; QMDBH is the quadratic mean diameter.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In OVF, both SPL-based delineations explained more of the variation than the FRI for every attribute (+3.7 to +8.8 percentage points), particularly for canopy height and QMDBH, and “SPL only” did best for all four attributes. In RMF, the “SPL only” delineation improved PVE for every attribute (+1.4 to +4.8 points), whereas “SPL + S2 red edge” performed close to the FRI, except for stem density (−5.3 to +1.2 points). The “S2 only” delineation explained much less variation than the FRI for every attribute (−14.1 to −26.4 points). These gains were obtained with fewer polygons than the FRI: in OVF, the SPL-based delineations have 43 and 47 polygons of at least 1 ha in the validation areas, compared with 54 for the FRI. Spectral information alone is therefore not sufficient to delineate stands by structure; the gains come from the SPL data.</p>
+</section>
+<section id="internal-polygon-homogeneity" class="level1 unnumbered">
+<h1 class="unnumbered"><strong>4</strong> Are stands uniform?</h1>
+<p><a href="#fig-ih" class="quarto-xref">Figure&nbsp;5</a> compares the within-polygon variability (wSD) of each delineation with that of the FRI.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-ih" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ih-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="performance_files/figure-html/fig-ih-1.png" class="img-fluid figure-img" width="940">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ih-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5. Relative change (%) in within-polygon variability (wSD) of each automated delineation compared with the FRI. Positive values mean more uniform polygons than in the FRI. Canopy height is the 90th percentile of drone LiDAR return heights; QMDBH is the quadratic mean diameter.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Results mirror those for PVE. In OVF, both SPL-based delineations produced more uniform polygons than the FRI for every attribute, reducing wSD by 4.9% to 9.1%. In RMF, the “SPL only” delineation also reduced wSD for every attribute (by 2.6% to 7.2%), most for merchantable volume, while “SPL + S2 red edge” remained close to the FRI (−1.9% to +1.8%). Polygons of the “S2 only” delineation were markedly more variable than FRI polygons in both FMUs (wSD 13.5% to 26.5% higher).</p>
+</section>
+<section id="correspondence-structural-transition" class="level1 unnumbered">
+<h1 class="unnumbered"><strong>5</strong> Are boundaries in the right place?</h1>
+<p><a href="#fig-smw" class="quarto-xref">Figure&nbsp;6</a> shows how well the boundaries of each delineation coincide with structural transitions detected in the reference layers, compared with FRI boundaries.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-smw" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-smw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="performance_files/figure-html/fig-smw-1.png" class="img-fluid figure-img" width="940">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-smw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6. Relative change (%) in the F1 score of boundary correspondence with structural transitions, for each automated delineation compared with the FRI. Positive values mean that polygon boundaries better match the transitions detected along transects. Canopy height is the 90th percentile of drone LiDAR return heights; QMDBH is the quadratic mean diameter.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Differences between FMUs are largest for this criterion. In OVF, both SPL-based delineations matched transitions better than the FRI for every attribute (F1-score +11.8% to +31.6%), most for canopy height (+29.6% and +31.6%) and stem density (+26.3% and +27.2%), and “SPL + S2 red edge” performed best for all four attributes. In RMF, “SPL only” improved correspondence for merchantable volume (+12.4%) and QMDBH (+7.1%), matched the FRI for canopy height (+0.8%) and was slightly poorer for stem density (−5.4%), while “SPL + S2 red edge” stayed close to the FRI except for stem density (−10.3%). The “S2 only” delineation performed worse than the FRI in both FMUs, most strongly in OVF (−21.9% to −29.8%, compared with −9.8% to −17.4% in RMF).</p>
+<p>The larger gains in OVF partly reflect the FRI itself, whose boundaries matched structural transitions less often in OVF than in RMF (mean F1-score of 0.29 versus 0.35). The OVF FRI comes from a photo-interpretation carried out around 1990; a more recent interpretation was produced but was not adopted by its users because of quality concerns. Some of its boundaries therefore reflect stand conditions that have since changed. In addition, changes between stands in this mixed forest are gradual and linked to species mixtures, which makes them harder to see on aerial photographs. In RMF, the FRI is more recent (2005, updated until 2016) and stand edges are sharper. This situation is common in operational inventories, and it is precisely where an automated delineation that can be rerun on new LiDAR data is most useful.</p>
+</section>
+<section id="performance-summary" class="level1 unnumbered">
+<h1 class="unnumbered"><strong>6</strong> Summary</h1>
+<p>The three criteria lead to consistent conclusions (<a href="#tbl-performance-summary" class="quarto-xref">Table&nbsp;1</a>).</p>
+<div id="tbl-performance-summary" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-performance-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1. Performance of each automated delineation relative to the FRI.
+</figcaption>
+<div aria-describedby="tbl-performance-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Delineation</th>
+<th>Internal homogeneity</th>
+<th>Partitioning of variability</th>
+<th>Boundary correspondence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SPL only</td>
+<td>Better than FRI in both FMUs</td>
+<td>Better than FRI in both FMUs</td>
+<td>Much better in OVF; similar or better in RMF</td>
+</tr>
+<tr class="even">
+<td>SPL + S2 red edge</td>
+<td>Better in OVF; similar in RMF</td>
+<td>Better in OVF; similar in RMF, poorer for stem density</td>
+<td>Best in OVF; slightly poorer in RMF</td>
+</tr>
+<tr class="odd">
+<td>S2 only</td>
+<td>Poorer in both FMUs</td>
+<td>Poorer in both FMUs</td>
+<td>Poorer in both FMUs</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Automated delineations based on SPL metrics performed as well as or better than the FRI, with clear gains in OVF and more modest gains in RMF. The “SPL only” delineation was the most consistent across FMUs and was therefore retained to produce the final layers. Adding the Sentinel-2 red-edge band improved boundary placement in the mixed forest of OVF only. Delineations based on Sentinel-2 imagery alone are not recommended for structural stand delineation.</p>
+<p>Practical recommendations and limitations are discussed in <a href="./recommendations.html">Recommendations and limitations</a>, and the final layers and tools are described in <a href="./project_outputs.html#deliverables">Project outputs</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
