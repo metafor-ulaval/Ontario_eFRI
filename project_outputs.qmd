@@ -1,11 +1,6 @@
 ---
 title: "Project outputs"
-output:
-  pdf_document: default
-  html_document:
-    df_print: paged
-  word_document: default
-date: "2026-05-20"
+date: "2026-10-27"
 ---
 
 ```{r}
@@ -401,139 +396,9 @@ before_after <- function(before,
 </style>
 ```
 
-```{r}
-#| label: visualisation-function
-#| include: false
-# Visual comparison of the photo-interpreted polygons and the automated stand delineations of the three models
-# over the imagery and the reference forest-attribute layers of one validation area (drone flight area)
-visualisation_figure <- function(sector){
+# **1** Automated stand delineations {-#segmentation-results}
 
-  st_read(paste0(dir_base_data, "/drone_flight_areas/drone_flight_areas.shp"), quiet = T) %>%
-    filter(sector == !!sector) -> dfa_temp
-
-  # Reference forest-attribute layers (kept in their original CRS)
-  for(d in c("vmb_m3_ha", "dens_ha")){
-
-    rast(paste0(random_forest_dir, "/", dfa_temp$forest, "/random_forest/", d, "/", dfa_temp$forest, "_", d, "_prediction.tif")) -> metric
-
-    metric %>%
-      crop(dfa_temp %>% st_transform(st_crs(metric))) -> metric
-
-    assign(d, metric)
-
-  }
-
-  dfa_temp %>%
-    st_transform(st_crs(metric)) -> dfa_temp
-
-  rast(paste0(random_forest_dir, "/", dfa_temp$forest, "/metrics/zq90.tif")) %>%
-    crop(dfa_temp %>% st_buffer(50)) %>%
-    project(metric, method = "bilinear") %>%
-    crop(dfa_temp) -> zq90
-
-  # Automated stand delineations (smoothed)
-  model_labels <- c(spl_only = "SPL only",
-                    spl_s2_red_edge = "SPL + S2 red edge",
-                    s2_only = "S2 only")
-
-  map_dfr(names(model_labels),
-          function(m){
-            st_read(paste0(segmentation_dir, "/", dfa_temp$forest, "/", m, "/data.gpkg"),
-                    layer = paste0(m, "_data_imputation_smoothed"),
-                    quiet = T) %>%
-              st_geometry() %>%
-              st_as_sf() %>%
-              st_cast("MULTIPOLYGON") %>%
-              st_cast("POLYGON") %>%
-              st_transform(st_crs(dfa_temp)) %>%
-              st_filter(dfa_temp) %>%
-              mutate(model = model_labels[[m]])
-          }) -> segmentation
-
-  st_geometry(segmentation) <- "geom"
-
-  # Photo-interpreted polygons
-  st_read(paste0(shp_dir, "/", dfa_temp$forest, "/PolygonForest.shp"), quiet = T) %>%
-    st_geometry() %>%
-    st_as_sf() %>%
-    st_cast("MULTIPOLYGON") %>%
-    st_cast("POLYGON") %>%
-    st_transform(st_crs(dfa_temp)) %>%
-    st_filter(dfa_temp) %>%
-    mutate(model = "Photo-interpreted") -> polygon_forest
-
-  st_geometry(polygon_forest) <- "geom"
-
-  bind_rows(polygon_forest, segmentation) %>%
-    mutate(model = factor(model, levels = c("Photo-interpreted", model_labels))) -> polygon_forest_segmentation
-
-  # Map frame rotated along the flight area
-  coord_rotate <- geom_sf_rotate(x = dfa_temp,
-                                 ang = get_rotation_angle(dfa_temp),
-                                 size = 707)
-
-  # One row of maps per layer
-  layer_figure <- function(layer, fill_label){
-    polygon_forest_segmentation %>%
-      ggplot() +
-      geom_spatraster(data = layer) +
-      scale_fill_continuous(palette = c("#D81B60", "#FFC107", "#004D40"), na.value = NA) +
-      geom_sf(color = "black", fill = NA, lwd = 0.5) +
-      facet_wrap(~model, nrow = 1) +
-      labs(fill = fill_label) +
-      scale_x_continuous(expand = c(0, 0)) +
-      scale_y_continuous(expand = c(0, 0)) +
-      theme_bw(base_size = 10) +
-      theme(legend.justification = c(0, 0.5),
-            strip.text = element_blank(),
-            axis.ticks = element_blank(),
-            axis.text = element_blank()) +
-      coord_rotate
-  }
-
-  zq90_figure <- layer_figure(zq90, "Canopy\nheight (m)")
-  vmb_ha_figure <- layer_figure(vmb_m3_ha, "Merchantable\nvolume (m³/ha)")
-  dens_figure <- layer_figure(dens_ha, "Stem density\n(stems/ha)")
-
-  # Imagery (projected by get_tiles() in the CRS of the area)
-  get_tiles(x = dfa_temp %>% st_buffer(50), provider = "Esri.WorldImagery", zoom = 18, crop = TRUE) %>%
-    resample(zq90) -> sat
-
-  first_model <- factor(levels(polygon_forest_segmentation$model)[1],
-                        levels = levels(polygon_forest_segmentation$model))
-
-  polygon_forest_segmentation %>%
-    ggplot() +
-    geom_spatraster_rgb(data = sat*1.5) +
-    geom_sf(color = "black", fill = NA, lwd = 0.5) +
-    facet_wrap(~model, nrow = 1) +
-    scale_x_continuous(expand = c(0, 0)) +
-    scale_y_continuous(expand = c(0, 0)) +
-    theme_bw(base_size = 10) +
-    theme(axis.ticks = element_blank(),
-          axis.text = element_blank()) +
-    coord_rotate +
-    annotation_scale(data = data.frame(model = first_model),
-                     location = "br",
-                     line_width = 2,
-                     width_hint = 0.3,
-                     height = unit(0.35, "cm"),
-                     pad_x = unit(0.25, "cm"),
-                     pad_y = unit(0.25, "cm"),
-                     text_cex = 1.2,
-                     text_col = "white") +
-    annotation_north_arrow(data = data.frame(model = first_model),
-                           location = "bl",
-                           which_north = "true",
-                           height = unit(1, "cm"),
-                           width = unit(1, "cm")) -> sat_figure
-
-  sat_figure / zq90_figure / vmb_ha_figure / dens_figure
-}
-```
-
-# **1** Automated stand delineation {-#segmentation-results}
-For all examples in this section, the "SPL only" segmentation model was used, as it is the model retained to produce the final automated stand delineations. As a reminder, the metrics used for this model are these ones : z_p95 + z_above2 + z_skew. There is a visual example of the metrics used in the [section 2.4 of Data and Methods](data_and_method.qmd#Segmentation-generation). For both the Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF), distribution of area and shape index will be showed for the whole Forest Management Unit scale (in yellow in the figure 1 and 2). Furthermore, a visual example of resulting automated stand delineation that was smoothed in ArcGIS will be shown for a closer subset area (in red in the figure 1 and 2). The restricted area of 5x5 km allows for easier visualization. The subset area shown is one of the random subset areas placed inside each Forest Management Unit.
+This page presents the final products, produced with the "SPL only" scenario (see [Data and Methods](data_and_method.qmd#Segmentation-generation)). Maps show a 5 × 5 km subset of each FMU (red square in @fig-study-area-subset-rmf and @fig-study-area-subset-ovf), chosen among random subset areas drawn in each FMU (@fig-subset-areas-polygons), while statistics cover the entire FMU (yellow outline).
 
 ```{r}
 #| label: fig-study-area-subset-rmf
@@ -543,7 +408,7 @@ For all examples in this section, the "SPL only" segmentation model was used, as
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: !expr paste0("Subset area of 5x5 km in Romeo Malette Forest (seed ", subset_area_rmf$seed, ").")
+#| fig-cap: !expr paste0("Romeo Malette Forest (yellow outline) and the 5 × 5 km subset used for maps (red square; random subset area ", subset_area_rmf$seed, ").")
 ggplot() +
   geom_spatraster_rgb(data = sat_rmf*1.5) +
   geom_sf(data = rmf, color = "#FEFE62", fill = NA, lwd = 1) +
@@ -560,7 +425,7 @@ ggplot() +
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: !expr paste0("Subset area of 5x5 km in Ottawa Valley Forest (seed ", subset_area_ovf$seed, ").")
+#| fig-cap: !expr paste0("Ottawa Valley Forest (yellow outline) and the 5 × 5 km subset used for maps (red square; random subset area ", subset_area_ovf$seed, ").")
 ggplot() +
   geom_spatraster_rgb(data = sat_ovf*1.5) +
   geom_sf(data = ovf, color = "#FEFE62", fill = NA, lwd = 1) +
@@ -569,52 +434,68 @@ ggplot() +
   theme_bw()
 ```
 
-Furthermore, a total of `r n_subset_areas` different subset areas were randomly placed to see how the automated stand delineation differs from the photo-interpreted polygon density. @fig-subset-areas-polygons compares the number of polygons of the smoothed automated stand delineations with the number of photo-interpreted forest inventory polygons in each random subset area. In Romeo Malette Forest, all subset areas are within a factor of two, and `r round(pct_within_25["RMF"])`% of them are within ×1.25 of the photo-interpreted polygons. The automated delineations tend to produce slightly fewer polygons (`r round(pct_fewer["RMF"])`% of the subset areas), as for the whole Forest Management Unit. In Ottawa Valley Forest, the difference is more variable: only `r round(pct_within_25["OVF"])`% of the subset areas are within ×1.25 and most of them also have fewer automated polygons (`r round(pct_fewer["OVF"])`%), but the distribution has a long tail on the right: a few subset areas have up to 16 times more automated polygons than photo-interpreted polygons.
+## **1.1** Delineations at the FMU scale {-#segmentation-results-fmu}
 
+@fig-segmentation-fri-rmf compares FRI polygons with the smoothed automated polygons of the "SPL only" scenario in a 5 × 5 km subset of RMF. Drag the slider to switch from one to the other.
+
+::: {#fig-segmentation-fri-rmf}
 ```{r}
-#| label: fig-subset-areas-polygons
+#| label: segmentation-fri-rmf
 #| echo: false
 #| message: false
 #| warning: false
-#| fig-width: 10
-#| fig-height: 5
-#| fig-cap: !expr paste0("Ratio of the number of polygons of the smoothed automated stand delineations to the number of photo-interpreted forest inventory polygons in ", n_subset_areas, " random subset areas of 5x5 km (log scale, 1 = same number of polygons).")
-# Round fold-change ticks, finer when the range of the facet is small
-fold_breaks <- function(limits){
-  folds <- if(diff(limits) < 2) c(1, 1.1, 1.25, 1.5, 2) else c(1, 2, 4, 8, 16)
-  breaks <- sort(unique(log2(c(1 / folds, folds))))
-  breaks[breaks >= limits[1] & breaks <= limits[2]]
-}
-
-# Fold-change labels: x2 on both sides of 1, "times fewer" on the left and "times more" on the right
-fold_labels <- function(breaks){
-  case_when(abs(breaks) < 1e-9 ~ "1",
-            TRUE ~ paste0("×", format(2^abs(breaks), digits = 3, drop0trailing = TRUE, trim = TRUE)))
-}
-
-subset_areas_counts %>%
-  mutate(Forest = factor(Forest, levels = forests),
-         log_ratio = log2(n_segmentation / n_forest)) %>% # Log scale, so x2 less and x2 more are at the same distance from 1
-  ggplot(aes(x = log_ratio)) +
-  geom_histogram(aes(y = after_stat(density * width)), # Proportion of the subset areas of each forest (bars of a panel sum to 1)
-                 bins = 10, fill = "#2A9D8F", color = "#1B5E57", alpha = 0.85) +
-  geom_text(data = data.frame(x = c(-Inf, Inf), label = c("times fewer", "times more"), hjust = c(0, 1)),
-            aes(x = x, y = -Inf, label = label, hjust = hjust),
-            vjust = 3.4, size = 3.2, color = "grey30", inherit.aes = FALSE) + # Under both ends of the x-axis of each facet
-  facet_wrap(~Forest, scales = "free",
-             labeller = as_labeller(c(RMF = "Romeo Malette Forest", OVF = "Ottawa Valley Forest"))) + # Whole forest names in the panel titles
-  scale_x_continuous(breaks = fold_breaks, labels = fold_labels, expand = expansion(mult = 0.05)) +
-  scale_y_continuous(labels = scales::percent) +
-  coord_cartesian(clip = "off") + # Draw the end labels outside the panels
-  labs(x = "Number of automated polygons compared to photo-interpreted polygons",
-       y = "Proportion of subset areas") +
-  theme_bw() +
-  theme(axis.title.x = element_text(margin = margin(t = 22)))
+before_after(before = ggplot() +
+               geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
+               geom_sf(data = fri_polygons_rmf_clip,
+                       color = "#28E2E5", alpha = 0, size = 0.5) +
+               coord_subset_rmf +
+               theme_bw(),
+             after = ggplot() +
+               geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
+               geom_sf(data = segmentation_smoothed_rmf_clip,
+                       color = "#FFC107", alpha = 0, size = 0.5) +
+               coord_subset_rmf +
+               theme_bw(),
+             before_label = "Photo-interpreted forest inventory polygons",
+             after_label = "Smoothed automated stand delineations",
+             name = "segmentation-fri-rmf")
 ```
 
-## **1.1**	Delineation products at the Forest Management Unit scale {-#segmentation-results-fmu}
+FRI polygons (left) and smoothed automated polygons, "SPL only" scenario (right), in the 5 × 5 km subset of Romeo Malette Forest.
+:::
 
-The next table shows the processing time (in minutes) of each step of the workflow for both forests and the three segmentation models.
+@fig-segmentation-fri-ovf shows the same comparison for OVF.
+
+::: {#fig-segmentation-fri-ovf}
+```{r}
+#| label: segmentation-fri-ovf
+#| echo: false
+#| message: false
+#| warning: false
+before_after(before = ggplot() +
+               geom_spatraster_rgb(data = sat_subset_area_ovf/1.2) +
+               geom_sf(data = fri_polygons_ovf_clip,
+                       color = "#28E2E5", alpha = 0, size = 0.5) +
+               coord_subset_ovf +
+               theme_bw(),
+             after = ggplot() +
+               geom_spatraster_rgb(data = sat_subset_area_ovf/1.2) +
+               geom_sf(data = segmentation_smoothed_ovf_clip,
+                       color = "#FFC107", alpha = 0, size = 0.5) +
+               coord_subset_ovf +
+               theme_bw(),
+             before_label = "Photo-interpreted forest inventory polygons",
+             after_label = "Smoothed automated stand delineations",
+             name = "segmentation-fri-ovf")
+```
+
+FRI polygons (left) and smoothed automated polygons, "SPL only" scenario (right), in the 5 × 5 km subset of Ottawa Valley Forest.
+:::
+
+Over the whole RMF, the segmentation produced `r format(nrow(segmentation_smoothed_rmf), big.mark = ",")` polygons, compared with `r format(nrow(fri_polygons_rmf), big.mark = ",")` FRI polygons. In OVF, it produced `r format(nrow(segmentation_smoothed_ovf), big.mark = ",")` polygons, compared with `r format(nrow(fri_polygons_ovf), big.mark = ",")` FRI polygons.
+
+@tbl-processing-time gives the processing time of each step of the workflow, for the three scenarios in both FMUs.
+
 ```{r}
 #| label: tbl-processing-time
 #| echo: false
@@ -648,73 +529,21 @@ readRDS(paste0(dir_segmentation, "/processing_time.rds")) %>%
   knitr::kable()
 ```
 
-The next figure compares the photo-interpreted forest inventory polygons with the resulting smoothed automated stand delineation for RMF in the restricted area of 5x5 km. Drag the slider to switch from one to the other.
-
-::: {#fig-segmentation-fri-rmf}
-```{r}
-#| label: segmentation-fri-rmf
-#| echo: false
-#| message: false
-#| warning: false
-before_after(before = ggplot() +
-               geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
-               geom_sf(data = fri_polygons_rmf_clip,
-                       color = "#28E2E5", alpha = 0, size = 0.5) +
-               coord_subset_rmf +
-               theme_bw(),
-             after = ggplot() +
-               geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
-               geom_sf(data = segmentation_smoothed_rmf_clip,
-                       color = "#FFC107", alpha = 0, size = 0.5) +
-               coord_subset_rmf +
-               theme_bw(),
-             before_label = "Photo-interpreted forest inventory polygons",
-             after_label = "Smoothed automated stand delineations",
-             name = "segmentation-fri-rmf")
-```
-
-Photo-interpreted forest inventory polygons (left) and smoothed automated stand delineations (right) for the Forest Management Unit of Romeo Malette Forest.
-:::
-
-And here is the same comparison for the Forest Management Unit of Ottawa Valley Forest.
-
-::: {#fig-segmentation-fri-ovf}
-```{r}
-#| label: segmentation-fri-ovf
-#| echo: false
-#| message: false
-#| warning: false
-before_after(before = ggplot() +
-               geom_spatraster_rgb(data = sat_subset_area_ovf/1.2) +
-               geom_sf(data = fri_polygons_ovf_clip,
-                       color = "#28E2E5", alpha = 0, size = 0.5) +
-               coord_subset_ovf +
-               theme_bw(),
-             after = ggplot() +
-               geom_spatraster_rgb(data = sat_subset_area_ovf/1.2) +
-               geom_sf(data = segmentation_smoothed_ovf_clip,
-                       color = "#FFC107", alpha = 0, size = 0.5) +
-               coord_subset_ovf +
-               theme_bw(),
-             before_label = "Photo-interpreted forest inventory polygons",
-             after_label = "Smoothed automated stand delineations",
-             name = "segmentation-fri-ovf")
-```
-
-Photo-interpreted forest inventory polygons (left) and smoothed automated stand delineations (right) for the Forest Management Unit of Ottawa Valley Forest.
-:::
-
-The resulting polygons can be expected to represent homogeneous forest stands based on choosen metrics. For the whole Romeo Malette Forest, the segmentation produced `r nrow(segmentation_smoothed_rmf)` polygons representing forest stands. Overall, the number of polygon produced is slightly lower as there is `r nrow(fri_polygons_rmf)` photo-interpreted forest inventory polygons. For the Ottawa Valley Forest, a total of `r nrow(segmentation_smoothed_ovf)` polygons was generated by the automated stand delineations which is also lower than than the `r nrow(fri_polygons_ovf)` photo-interpreted forest inventory polygons.
-
-The automated stand delineations can be now compared to photo-interpreted forest inventory polygons for the whole Forest Management Units. Density plots are used to assess whether the distribution of the size and shape are similar. Based on previous parameters obtained by the [segmentation parameters optimisation](https://metafor-ulaval.github.io/Ontario_eFRI/segmentation_parameters_optimisation.html), the difference between distributions are supposed to be minimal and therefore the automated stand delineation should represent operationally plausible forest stand that mimic polygons of the photo-interpreted forest inventory polygons.
-
-Area in hectare is use for size and shape index is use to assess polygon shape. The shape index is determine by this formula :
+Because segmentation parameters were calibrated on FRI polygons (see [Appendix A](segmentation_parameters_optimisation.qmd)), automated polygons are expected to have size and shape distributions close to those of FRI polygons. @fig-density-area-rmf to @fig-density-shape-ovf compare these distributions in each FMU. Size is expressed as polygon area (ha), and shape by the shape index:
 
 $$
 ShapeIndex = \frac{\text{Perimeter}}{\sqrt{\pi \times \text{Area}}}
 $$
 
-The density plot were computed at the pixel level and are therefore area-weighted.
+which equals 2 for a circle and increases as polygons become more elongated or irregular. Distributions are computed at the pixel level, so that each polygon is weighted by its area.
+
+In both FMUs, automated and FRI polygons have very similar area distributions, which peak at polygons of about 5 to 15 ha and have a long tail of larger polygons (@fig-density-area-rmf, @fig-density-area-ovf). In OVF, the distribution of automated polygons is shifted slightly toward larger polygons, which is consistent with their lower number.
+
+Shape differs more, and smoothing plays an important role (@fig-density-shape-rmf, @fig-density-shape-ovf). Before smoothing, automated polygons have higher shape index values than FRI polygons, meaning that they look more irregular. This is largely an artefact of the 20 m pixel grid. A boundary that runs diagonally across the grid follows pixel edges in a staircase pattern, so that each diagonal step is counted as two pixel sides (40 m) instead of the diagonal itself (about 28 m), which inflates the perimeter by about 40%. Smoothing removes this staircase effect and brings the shape of automated polygons close to that of FRI polygons. Smoothed polygons remain slightly more irregular than FRI polygons in RMF, and are slightly more compact in OVF, where the FRI also includes a few very irregular polygons (shape index above 10).
+
+::: {.panel-tabset}
+
+### Romeo Malette Forest
 
 ```{r}
 #| label: density-rmf
@@ -816,7 +645,7 @@ bind_rows(tibble(value = polygon_forest_shape_index_raster, type = "fri"),
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Polygon area (ha) density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Romeo Malette Forest."
+#| fig-cap: "Area-weighted distribution of polygon area (ha) for FRI and automated polygons, Romeo Malette Forest."
 area_data_frame %>% 
   ggplot() +
   geom_density(aes(x = value/10000,
@@ -846,7 +675,7 @@ area_data_frame %>%
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Polygon shape index density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Romeo Malette Forest."
+#| fig-cap: "Area-weighted distribution of the polygon shape index for FRI and automated polygons, Romeo Malette Forest."
 shape_index_data_frame %>% 
   ggplot() +
   geom_density(aes(x = value,
@@ -869,6 +698,8 @@ shape_index_data_frame %>%
   theme(legend.position = "bottom",
         legend.title = element_blank())
 ```
+
+### Ottawa Valley Forest
 
 ```{r}
 #| label: density-ovf
@@ -970,7 +801,7 @@ bind_rows(tibble(value = polygon_forest_shape_index_raster, type = "fri"),
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Polygon area (ha) density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Ottawa Valley Forest."
+#| fig-cap: "Area-weighted distribution of polygon area (ha) for FRI and automated polygons, Ottawa Valley Forest."
 area_data_frame %>% 
   ggplot() +
   geom_density(aes(x = value/10000,
@@ -1000,7 +831,7 @@ area_data_frame %>%
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Polygon shape index density of photo-interpreted forest inventory polygon and smoothed automated stand delineations for the Forest Management Unit of Ottawa Valley Forest."
+#| fig-cap: "Area-weighted distribution of the polygon shape index for FRI and automated polygons, Ottawa Valley Forest."
 shape_index_data_frame %>% 
   ggplot() +
   geom_density(aes(x = value,
@@ -1024,15 +855,54 @@ shape_index_data_frame %>%
         legend.title = element_blank())
 ```
 
-## **1.2** Additionnal parameters {-#segmentation-results-example}
-It is recommended to perform a smoothing step that can be made later in ArcGIS Pro or any GIS with a smoothing tool that keep the topology of adjacent polygons. The tool use in this case is "Smooth Polygon" of the toolbox "Cartography". The parameters used are as follow :
+:::
 
- * algorithm = "PAEK"; 
- * tolerance = 100; 
- * endpoint_option = "FIXED_ENDPOINT" 
- * error_option = "RESOLVE_ERRORS".
- 
-The next figure shows automated stand delineation before and after smoothing. With smoothing, the polygons looks more natural and the border seems to better mimic the edges of actual forest stands.
+Polygon density was calibrated to match the FRI over each FMU as a whole, but it could still vary from place to place, with some areas split into many more polygons than the FRI and others into fewer. To check that the automated delineation reproduces the FRI polygon density consistently across the landscape, `r n_subset_areas` squares of 5 × 5 km were placed at random in each FMU, and the number of automated polygons in each square was compared with the number of FRI polygons (@fig-subset-areas-polygons). In RMF, the two counts are within a factor of two in every square and within a factor of 1.25 in `r round(pct_within_25["RMF"])`% of them, with slightly fewer automated polygons in most squares (`r round(pct_fewer["RMF"])`%), as over the whole FMU. In OVF, the agreement is more variable: only `r round(pct_within_25["OVF"])`% of squares are within a factor of 1.25. Most squares also have fewer automated polygons (`r round(pct_fewer["OVF"])`%), but a few have up to 16 times more automated polygons than FRI polygons.
+
+```{r}
+#| label: fig-subset-areas-polygons
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 10
+#| fig-height: 5
+#| fig-cap: !expr paste0("Ratio of the number of automated polygons (smoothed, \"SPL only\" scenario) to the number of FRI polygons in ", n_subset_areas, " random 5 × 5 km subset areas of each FMU (log scale; 1 = same number of polygons).")
+# Round fold-change ticks, finer when the range of the facet is small
+fold_breaks <- function(limits){
+  folds <- if(diff(limits) < 2) c(1, 1.1, 1.25, 1.5, 2) else c(1, 2, 4, 8, 16)
+  breaks <- sort(unique(log2(c(1 / folds, folds))))
+  breaks[breaks >= limits[1] & breaks <= limits[2]]
+}
+
+# Fold-change labels: x2 on both sides of 1, "times fewer" on the left and "times more" on the right
+fold_labels <- function(breaks){
+  case_when(abs(breaks) < 1e-9 ~ "1",
+            TRUE ~ paste0("×", format(2^abs(breaks), digits = 3, drop0trailing = TRUE, trim = TRUE)))
+}
+
+subset_areas_counts %>%
+  mutate(Forest = factor(Forest, levels = forests),
+         log_ratio = log2(n_segmentation / n_forest)) %>% # Log scale, so x2 less and x2 more are at the same distance from 1
+  ggplot(aes(x = log_ratio)) +
+  geom_histogram(aes(y = after_stat(density * width)), # Proportion of the subset areas of each forest (bars of a panel sum to 1)
+                 bins = 10, fill = "#2A9D8F", color = "#1B5E57", alpha = 0.85) +
+  geom_text(data = data.frame(x = c(-Inf, Inf), label = c("times fewer", "times more"), hjust = c(0, 1)),
+            aes(x = x, y = -Inf, label = label, hjust = hjust),
+            vjust = 3.4, size = 3.2, color = "grey30", inherit.aes = FALSE) + # Under both ends of the x-axis of each facet
+  facet_wrap(~Forest, scales = "free",
+             labeller = as_labeller(c(RMF = "Romeo Malette Forest", OVF = "Ottawa Valley Forest"))) + # Whole forest names in the panel titles
+  scale_x_continuous(breaks = fold_breaks, labels = fold_labels, expand = expansion(mult = 0.05)) +
+  scale_y_continuous(labels = scales::percent) +
+  coord_cartesian(clip = "off") + # Draw the end labels outside the panels
+  labs(x = "Number of automated polygons compared to photo-interpreted polygons",
+       y = "Proportion of subset areas") +
+  theme_bw() +
+  theme(axis.title.x = element_text(margin = margin(t = 22)))
+```
+
+## **1.2** Post-processing: smoothing and masks {-#segmentation-results-example}
+
+Raw GRM polygons follow the 20 m pixel grid and have stair-step edges. They were smoothed with a tool that preserves the topology between adjacent polygons, so that no gaps or overlaps are created. The final layers were smoothed with the *Smooth Polygon* tool of ArcGIS Pro (Cartography toolbox), using the PAEK algorithm, a 100 m tolerance, fixed endpoints and error resolution. Other GIS software offers equivalent topology-preserving tools. Smoothed polygons look more natural and better follow the visible edges of forest stands (@fig-segmentation-smoothing). Smoothed polygons are used in the delivered layers. PVE and wSD were computed on the raw polygons, whereas the correspondence of boundaries with structural transitions was assessed on the smoothed polygons, whose boundaries are those that users will see.
 
 ::: {#fig-segmentation-smoothing}
 ```{r}
@@ -1057,10 +927,10 @@ before_after(before = ggplot() +
              name = "segmentation-smoothing")
 ```
 
-Automated stand delineations before (left) and after (right) smoothing.
+Automated polygons before (left) and after (right) smoothing, Romeo Malette Forest subset.
 :::
 
-An additional data that can be used in automated stand delineation are masks where there is no forest and therefore the segmentation is not performed. These are typically waterbodies and roads. 
+Non-forest features such as water bodies and roads can also be masked before segmentation, so that they are not merged into forest stands (@fig-segmentation-masks).
 
 ```{r}
 #| label: fig-segmentation-masks
@@ -1070,7 +940,7 @@ An additional data that can be used in automated stand delineation are masks whe
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Mask used where segmentation is not performed."
+#| fig-cap: "Non-forest masks (water bodies and roads) excluded from segmentation."
 ggplot() +
   geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
   geom_sf(data = masks_rmf[[1]], 
@@ -1081,7 +951,7 @@ ggplot() +
   theme_bw()
 ```
 
-Here is the resulting automated stand delineation when the masks are considered. It is important to note that the Generic Region Merging algorithm is extremely sensitive to any parameters change. Every slightly input change will drastically change the resulting polygons, even a slightly bigger extent where the algorithm is run. This is the reason why the polygons in the figure x are different from the one at the figure x, even if parameters and metrics as input are the same.
+@fig-segmentation-masks-applied shows the result with masks applied. Its polygons differ from those of @fig-segmentation-smoothing even though inputs and parameters are identical. GRM is very sensitive to its inputs: any change, including a slightly different processing extent, modifies the sequence of merges and therefore the resulting polygons. For operational use, delineations should be produced over fixed, documented extents, such as the whole FMU or a standard tiling, so that results can be reproduced.
 
 ```{r}
 #| label: fig-segmentation-masks-applied
@@ -1091,7 +961,7 @@ Here is the resulting automated stand delineation when the masks are considered.
 #| results: hide
 #| message: false
 #| warning: false
-#| fig-cap: "Resulting polygon after the masks applications."
+#| fig-cap: "Smoothed automated stand delineation with non-forest masks applied."
 ggplot() +
   geom_spatraster_rgb(data = sat_subset_area_rmf*1.5) +
   geom_sf(data = segmentation_masks_smoothed_rmf_clip,
@@ -1100,10 +970,9 @@ ggplot() +
   theme_bw()
 ```
 
-# **2** Example of the final attributed polygon dataset {-#attribute-table-results}
-In addition to producing automated stand delineations, the project generated attributed polygon datasets intended to support forest inventory applications. Each polygon is associated with forest attributes obtained directly from available geospatial datasets or estimated using the procedures described in the Data and Methods section.
+# **2** Attributed polygon layers {-#attribute-table-results}
 
-@fig-eFRI-attribute-map and @tbl-eFRI-attribute-table shows the smoothed automated stand delineations and the structure of the 5x5 km subset area of Romeo Malette Forest. Choose an attribute in the list at the top of the map, and hover a polygon to read its value.
+Each automated polygon carries the attributes listed in the [data dictionary](data_and_method.qmd#attribute-table-assignment). @fig-eFRI-attribute-map shows the automated polygons of the RMF subset with their attributes. Choose an attribute in the list at the top of the map and hover over a polygon to read its value.
 
 ```{r}
 #| label: attribute-data
@@ -1123,15 +992,15 @@ attribute_polygons %>%
   pull(id) -> selected_id
 
 # Attributes shown on the map (field = label)
-attribute_labels <- c(AGE = "Forest age", YRDEP = "Year of last disturbance", DEPTYPE = "Type of last disturbance",
-                      DEPPROP = "Proportion disturbed", YRHARVEST = "Year of last harvest", HARVESTPROP = "Proportion harvested",
-                      YRFIRE = "Year of last fire", FIREPROP = "Proportion burned", POLYTYPE = "Land cover type",
+attribute_labels <- c(AGE = "Median stand age", YRDEP = "Year of last disturbance", DEPTYPE = "Type of last disturbance",
+                      DEPPROP = "Proportion disturbed", YRHARVEST = "Year of main harvest", HARVESTPROP = "Proportion harvested",
+                      YRFIRE = "Year of main fire", FIREPROP = "Proportion burned", POLYTYPE = "Land cover type",
                       POLYTYPEPROP = "Proportion of the land cover type", PROPFORESTED = "Proportion forested",
                       VMERCH_HA = "Merchantable volume per hectare", QMDBH = "Quadratic mean diameter at breast height",
-                      DENS = "Stem density", BA_HA = "Basal area per hectare", HEIGHT = "Height (median z_p95)",
+                      DENS = "Stem density", BA_HA = "Basal area per hectare", HEIGHT = "Stand height (median z_p95)",
                       CANOPY_COVER = "Canopy cover (median z_above2)", SLOPE = "Median slope",
                       MOISTURE = "Soil moisture (SAGA wetness index)", FUNCTIONAL_GROUP_3 = "Functional group",
-                      SP_NO_1 = "Main species", SP_NO_2 = "Second species", AREA = "Area", PERIMETER = "Perimeter")
+                      SP_NO_1 = "Leading species", SP_NO_2 = "Second species", AREA = "Area", PERIMETER = "Perimeter")
 
 # Fill colors, hover values and legend of each attribute (the map switches between them in JavaScript)
 attribute_styles <- map(names(attribute_labels), function(a){
@@ -1233,17 +1102,17 @@ attribute_polygons %>%
     data = list(ids = as.character(attribute_polygons$id), styles = attribute_styles, selected = as.character(selected_id)))
 ```
 
-Smoothed automated stand delineations of the 5x5 km subset area of Romeo Malette Forest (whole polygons), colored by the attribute chosen in the list. Click a polygon to select it (cyan) and see its row in @tbl-eFRI-attribute-table, or click a row of the table to see its polygon.
+Smoothed automated polygons ("SPL only" scenario) of the 5 × 5 km subset of Romeo Malette Forest, coloured by the attribute chosen in the list. Click a polygon to select it (cyan) and see its row in @tbl-eFRI-attribute-table, or click a row of the table to see its polygon.
 :::
 
-@tbl-eFRI-attribute-table shows the attribute table of these polygons, with the selected polygon first.
+@tbl-eFRI-attribute-table gives the attribute table of these polygons, with the selected polygon first.
 
 ```{r}
 #| label: tbl-eFRI-attribute-table
 #| echo: false
 #| message: false
 #| warning: false
-#| tbl-cap: "Attribute table of the smoothed automated stand delineations of the 5x5 km subset area of Romeo Malette Forest (selected polygon first)."
+#| tbl-cap: "Attribute table of the automated polygons of the 5 × 5 km subset of Romeo Malette Forest (selected polygon first)."
 attribute_polygons %>%
   st_drop_geometry() %>%
   arrange(id != selected_id) -> attribute_table # Selected polygon first
@@ -1255,8 +1124,13 @@ attribute_table %>%
                   digits = 2)
 ```
 
-## **2.1** Imputation results {-#attribute-table-results-imputation}
-The table below shows the combinations of metrics retained and their accuracy for each imputed variable in Romeo Malette Forest (RMF) and Ottawa Valley Forest (OVF).
+@fig-attribute-examples shows two polygons of the "SPL only" layer in RMF as they appear in a GIS, with their attributes: an area burned in 2012, where the fire is recorded and the structure attributes describe a young, open hardwood regeneration, and a mature closed-canopy black spruce stand.
+
+![Two automated polygons in RMF ("SPL only" scenario) and their attributes. A: area burned in 2012. B: mature black spruce stand. A dash indicates an empty field (no disturbance meeting the criteria). Background imagery: Esri World Imagery (Vantor Vivid, WorldView-3).](figures/attribute_examples.png){#fig-attribute-examples fig-alt="Two satellite image maps with automated stand boundaries, each with a highlighted polygon, above a table listing the attributes of both polygons."}
+
+## **2.1** Species composition {-#attribute-table-results-imputation}
+
+@tbl-imputation-results gives the best combination of metrics and the accuracy obtained for each imputed attribute in both FMUs.
 
 ```{r}
 #| label: tbl-imputation-results
@@ -1283,9 +1157,9 @@ imputation_results %>%
 knitr::kable(best_models_clean)
 ```
 
-The imputation is more accurate in RMF than in OVF for the three variables. The three functional group class is the most accurate variable in both forests (`r accuracy_functional_group[["RMF"]]` % in RMF and `r accuracy_functional_group[["OVF"]]` % in OVF), while the second species remains difficult to impute. The lower accuracies in OVF are consistent with its more diverse forests, where mixedwood stands dominate and species composition varies more from one stand to another.
+Imputation was more accurate in RMF than in OVF for all three attributes (@tbl-imputation-results). The forest group (softwood, hardwood or mixedwood) was the best reproduced attribute in both FMUs (`r accuracy_functional_group[["RMF"]]`% in RMF and `r accuracy_functional_group[["OVF"]]`% in OVF), while the second species remained difficult to impute. The lower accuracy in OVF is consistent with its more diverse forests, where mixedwood stands dominate and composition varies more from one stand to another.
 
-The figures below compare, for each forest, the reference layer used to impute the three functional group class (softwood, hardwood and mixedwood), on the left, with the imputed class of the automated stand delineations, on the right. Even if the accuracy of this imputed variable is quite high, the maps illustrate that there is still some discrepancy between the reference layer and the automated stand delineation. As there is more and more raster layers characterizing tree species with modeling like Random Forest, and at a quite high accuracy, we therefore recommend to directly extract theses attributes where the segmented polygon are. Theses attributes, like tree species, could therefore be used to infer other information like the tree functionial group class shown below.
+Maps show that boundaries between forest groups do not always coincide between the FRI and the automated polygons (@fig-imputation-rmf and @fig-imputation-ovf; drag the slider to switch from one to the other). As species maps produced by machine learning are becoming available with good accuracy, we recommend extracting species composition directly from such maps within the automated polygons. Derived attributes, such as the forest group shown here, can then be computed from that composition.
 
 ```{r}
 #| label: functional-group-data
@@ -1337,7 +1211,7 @@ before_after(before = plot_functional_group(imputation_data_rmf_1, sat_subset_ar
              height = 7.6)
 ```
 
-Three functional group class of photo-interpreted forest inventory polygons (left) and of automated stand delineations (right) in Romeo Malette Forest.
+Forest group of FRI polygons (left) and imputed forest group of automated polygons (right), Romeo Malette Forest subset.
 :::
 
 ::: {#fig-imputation-ovf}
@@ -1354,220 +1228,61 @@ before_after(before = plot_functional_group(imputation_data_ovf_1, sat_subset_ar
              height = 7.6)
 ```
 
-Three functional group class of photo-interpreted forest inventory polygons (left) and of automated stand delineations (right) in Ottawa Valley Forest.
+Forest group of FRI polygons (left) and imputed forest group of automated polygons (right), Ottawa Valley Forest subset.
 :::
 
 \newpage
 
-# **3** Performance of automated stand delineations {-#performance-assessment}
-## **3.1** Visual comparison of automated stand delineations {-#performance-assessment-visual}
-In the next two figures polygon boundaries are overlaid on the high-resolution forest-attribute layers used for performance assessment, allowing visual comparison of how the different delineations partition spatial variation in canopy height, merchantable volume, and stem density. Also, a imagery have been used in the first row to compare with real colors the stand polygons.
-```{r}
-#| label: fig-visualisation-s1
-#| echo: false
-#| message: false
-#| warning: false
-#| fig-width: 10
-#| fig-height: 10
-#| fig-cap: "Example validation area showing the photo-interpreted forest inventory map and retained automated stand delineations overlaid on the reference forest-attribute layers used in the performance assessment."
-visualisation_figure("S1")
+# **3** Deliverables {-#deliverables}
+
+The products described on this page are available as follows. Their quality is assessed on the [Delineation performance](performance.qmd) page.
+
+## **3.1** Attributed polygon layers {-#final-polygon}
+
+Final attributed polygon layers are available for both FMUs in version 1.0 of the [project repository releases](https://github.com/metafor-ulaval/Ontario_eFRI/releases) (@tbl-deliverables). Each layer contains the smoothed automated stand polygons of the "SPL only" scenario and the attributes described in the [data dictionary](data_and_method.qmd#attribute-table-assignment).
+
+| FMU | Polygons | Coordinate reference system | Format | Download |
+|---|---|---|---|---|
+| Romeo Malette Forest | 71,701 | NAD83(CSRS) / UTM zone 17N (EPSG:2958) | GeoPackage (.gpkg) | [automated_stand_segmentation_RMF.gpkg](https://github.com/metafor-ulaval/Ontario_eFRI/releases/download/v1.0/automated_stand_segmentation_RMF.gpkg) |
+| Ottawa Valley Forest | 53,684 | NAD83(CSRS) / UTM zone 18N (EPSG:2959) | GeoPackage (.gpkg) | [automated_stand_segmentation_OVF.gpkg](https://github.com/metafor-ulaval/Ontario_eFRI/releases/download/v1.0/automated_stand_segmentation_OVF.gpkg) |
+
+: Final attributed polygon layers. {#tbl-deliverables}
+
+Each layer is in the UTM zone of its FMU, with coordinates in metres. The layers are distributed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/): they may be used, shared and adapted, including for commercial purposes, provided that the source is credited (see [How to cite this report](#documentation)). Input data, such as the provincial LiDAR and the FRI, remain subject to their own licences, including the [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
+
+## **3.2** eFRItools R package {-#efritools}
+
+Most steps of the workflow are implemented in the open-source R package [eFRItools](https://github.com/metafor-ulaval/eFRItools) (version 1.0.0, MIT licence), which standardizes them and makes them reusable in other FMUs or for other stand delineation and attribution tasks. Because every function works on rasters, any layer can be used: LiDAR metrics, satellite imagery or maps of forest attributes. The main functions are:
+
+- `pre_processing()`: masks non-forest features such as water bodies and roads, smooths the input rasters and rescales them for segmentation;
+- `eFRI_segmentation()` and `generic_region_merging()`: segment a multiband raster into polygons with the Generic Region Merging algorithm;
+- `eFRI_attribute_table()`: builds the attribute table of the polygons from raster layers (land cover, fire and harvest, stand age and any summary metric, such as LiDAR or EFI rasters);
+- `eFRI_build_imputation_reference()` and `eFRI_imputation()`: prepare the FRI reference polygons and impute species composition and forest group by k-nearest neighbours;
+- `proportion_variance_explained()`: computes how much of the variation of a raster attribute is explained by a set of polygons, which can be used to compare delineations.
+
+The segmentation requires [Orfeo ToolBox](https://www.orfeo-toolbox.org) (OTB), a free remote sensing software that must be installed separately. The calibration of segmentation parameters, the smoothing of polygons and the analysis of boundaries along transects were carried out with project scripts and are not part of the package.
+
+The package can be installed in R with:
+
+```r
+# install.packages("pak")
+pak::pak("metafor-ulaval/eFRItools")
 ```
 
-@fig-visualisation-s1 shows a closed-canopy area where structural transitions are mostly gradual. The delineations based on SPL metrics ("SPL only" and "SPL + S2 red edge") closely follow the patch of tall, high-volume forest in the north-east and separate it from the lower and less stocked stands in the south. The photo-interpreted polygons and the "S2 only" delineation capture the same general pattern, but several of their boundaries cross gradients of canopy height and merchantable volume rather than following them. Stem density shows little contrast in this area (approximately 1500 to 1900 stems/ha), so none of the delineations is strongly structured by this attribute.
+## **3.3** Desktop application {-#application}
 
-```{r}
-#| label: fig-visualisation-s7
-#| echo: false
-#| message: false
-#| warning: false
-#| fig-width: 10
-#| fig-height: 10
-#| fig-cap: "Example validation area showing the photo-interpreted forest inventory map and retained automated stand delineations overlaid on the reference forest-attribute layers used in the performance assessment."
-visualisation_figure("S7")
-```
+A desktop application for Windows lets users run the complete workflow without programming. The user chooses the FMU, draws the area to process on a map, selects three to eight raster layers to segment (any LiDAR metric, Sentinel-2 band or index, or forest attribute map available for that FMU), the metrics to summarize in each polygon and the masks to apply, sets the three segmentation parameters (threshold, spectral weight and spatial weight), and launches the computation. The application then segments the area, builds the attribute table, imputes species attributes and writes the outputs as a GeoPackage, which can be displayed on the map. Each run is documented in a log and a metadata file.
 
-@fig-visualisation-s7 shows a contrasted landscape where open, low vegetation areas alternate with tall, dense stands. In this situation, the main transitions are captured by all delineations, including the photo-interpreted map. The delineations based on SPL metrics further subdivide the forested areas according to differences in canopy height and merchantable volume, for example by isolating the high-volume stand on the west side from the lower stands surrounding it. The "S2 only" delineation mainly follows the spectral contrast between open and forested areas and tends to group stands that differ in structure into larger polygons.
+The application code is in the `app` folder of the [project repository](https://github.com/metafor-ulaval/Ontario_eFRI/tree/main/app). It runs from a self-contained folder that also holds:
 
-```{r}
-#| label: performance-heatmaps
-#| include: false
-# Performance of each automated stand delineation relative to the photo-interpreted forest inventory map
-# Models shown from top to bottom
-selected_models <- c("spl_only", "spl_s2_red_edge", "s2_only")
-model_names <- c(spl_only = "SPL only", spl_s2_red_edge = "SPL + S2 red edge", s2_only = "S2 only")
-forest_order <- c("OVF", "RMF")
+- a portable version of R with the required packages, so that nothing needs to be installed, and the `Launch_eFRI.bat` launcher, which starts the application in the web browser;
+- Orfeo ToolBox 9.1 for Windows, used for the segmentation;
+- the input data of each FMU, placed next to the `app` folder: the raster layers (`metrics`), the FRI polygons, extent and mask layers (`shapefiles`) and the species imputation reference (`analysis/imputation`).
 
-attribute_order <- c("Merchantable volume", "Canopy height", "Stem density", "QMDBH")
-attribute_axis_labels <- c("Merchantable volume" = "Merchantable\nvolume",
-                           "Canopy height" = "Canopy\nheight",
-                           "Stem density" = "Stem\ndensity",
-                           "QMDBH" = "QMDBH")
+Because of the size of these components, mainly the raster layers (about 9 GB for the two FMUs), they are not stored in the code repository. **[TO COMPLETE: download location of the packaged application and data.]**
 
-# Muted brown-blue divergent palette (brown = poorer, near-white = similar, blue = better than the photo-interpreted map)
-fill_colours <- c("#B98A43", "#D2AC68", "#E8D5AD", "#F5F4F0", "#DDEAF0", "#BDD4E0", "#93B8CB", "#6F9EB7")
+## **3.4** Code and documentation {-#documentation}
 
-plot_heatmap <- function(data,
-                         metric,
-                         legend_title,
-                         legend_labels,
-                         fill_limits,
-                         colour_values,
-                         breaks,
-                         digits = 1) {
-
-  data %>%
-    mutate(value_to_plot = .data[[metric]],
-           label = sprintf(paste0("%+.", digits, "f"), .data[[metric]])) %>%
-    ggplot(aes(x = attribute, y = grm_model, fill = value_to_plot)) +
-    geom_tile(color = "white", linewidth = 0.55) +
-    geom_text(aes(label = label), size = 3.7, color = "black") +
-    facet_grid(forest ~ ., scales = "free_y", space = "free_y", drop = FALSE) +
-    scale_x_discrete(labels = attribute_axis_labels, position = "top", drop = FALSE) +
-    scale_y_discrete(labels = model_names, drop = FALSE) +
-    scale_fill_gradientn(colours = fill_colours,
-                         values = scales::rescale(colour_values, from = fill_limits),
-                         limits = fill_limits,
-                         oob = scales::squish,
-                         breaks = breaks,
-                         labels = legend_labels,
-                         name = legend_title,
-                         na.value = "grey90",
-                         guide = guide_colourbar(title.position = "top",
-                                                 title.hjust = 0.5,
-                                                 barwidth = unit(100, "mm"),
-                                                 barheight = unit(4, "mm"),
-                                                 frame.colour = NA,
-                                                 ticks.colour = "grey35",
-                                                 nbin = 300)) +
-    labs(x = NULL, y = NULL) +
-    theme_minimal(base_size = 11) +
-    theme(panel.grid = element_blank(),
-          panel.spacing.y = unit(6, "mm"),
-          axis.text.x = element_text(face = "bold", size = 10.5, colour = "grey10", lineheight = 0.9),
-          axis.text.y = element_text(size = 10, colour = "grey10"),
-          axis.ticks = element_blank(),
-          strip.text.y.right = element_text(face = "bold", angle = 0, size = 11, colour = "grey10"),
-          strip.background = element_blank(),
-          legend.position = "bottom",
-          legend.title = element_text(size = 10, hjust = 0.5, lineheight = 1),
-          legend.text = element_text(size = 8.7, hjust = 0.5, lineheight = 0.95),
-          legend.margin = margin(t = 1, r = 0, b = 0, l = 0),
-          legend.box.margin = margin(t = 3, r = 0, b = 0, l = 0),
-          plot.margin = margin(t = 6, r = 12, b = 6, l = 8))
-}
-
-# PVE and wSD (minimum polygon area of 1 ha)
-readRDS(paste0(statistics_dir, "/results_final.rds")) %>%
-  filter(sup_min == 10000) %>%
-  mutate(grm_model = model,
-         attribute = recode(metric,
-                            vmb_m3_ha = "Merchantable volume",
-                            zq90 = "Canopy height",
-                            dens_ha = "Stem density",
-                            dhp_moy_quad_cm = "QMDBH")) %>%
-  filter(grm_model %in% selected_models,
-         attribute %in% attribute_order,
-         forest %in% forest_order) %>%
-  group_by(forest, grm_model, attribute) %>%
-  summarise(across(c(pve_forest, pve_segmentation, ih_forest, ih_segmentation), ~ mean(as.numeric(.x), na.rm = TRUE)),
-            .groups = "drop") -> heatmap_data
-
-# PVE in percentage points if stored between 0 and 1
-pve_multiplier <- ifelse(max(c(heatmap_data$pve_forest, heatmap_data$pve_segmentation), na.rm = TRUE) <= 1.5, 100, 1)
-
-heatmap_data %>%
-  mutate(pve_gain = pve_multiplier * (pve_segmentation - pve_forest), # Positive = higher PVE
-         wsd_gain = 100 * (ih_forest - ih_segmentation) / ih_forest, # Positive = lower within-polygon variability
-         forest = factor(forest, levels = forest_order),
-         grm_model = factor(grm_model, levels = rev(selected_models)), # SPL only at the top
-         attribute = factor(attribute, levels = attribute_order)) -> heatmap_data
-
-# Boundary correspondence (F1-score relative to the photo-interpreted map)
-# Not computed by statistics.R, the file still has the old model names (model_B, model_F, model_G)
-read.csv(paste0(statistics_dir, "/f1_delta_bymetric_ws10_w10_pmd20.csv")) %>%
-  mutate(grm_model = recode(boundary_model, model_B = "spl_only", model_F = "spl_s2_red_edge", model_G = "s2_only"),
-         attribute = recode(metric,
-                            vmbha = "Merchantable volume",
-                            zq90_buff = "Canopy height",
-                            dens = "Stem density",
-                            dhpq = "QMDBH")) %>%
-  filter(grm_model %in% selected_models) %>%
-  mutate(forest = factor(forest, levels = forest_order),
-         grm_model = factor(grm_model, levels = rev(selected_models)),
-         attribute = factor(attribute, levels = attribute_order)) -> f1_data
-```
-
-## **3.2** Partitioning of forest-attribute variability {-#partitioning-forest-attribute-variability}
-The proportion of variance explained (PVE) was used to assess how effectively each delineation partitioned spatial variability in the reference forest attributes. Higher PVE indicates that a greater proportion of the landscape-level variability is represented by differences among polygons.
-
-```{r}
-#| label: fig-pve
-#| echo: false
-#| message: false
-#| warning: false
-#| fig-width: 9.8
-#| fig-height: 6.45
-#| fig-cap: "Performance of automated stand delineations in partitioning forest-attribute variability relative to the photo-interpreted forest inventory map. Cell values are differences in proportion of variance explained (PVE), expressed in percentage points. Positive values indicate greater PVE than the photo-interpreted inventory map. Canopy height corresponds to the 90th percentile of normalized ULS return heights; QMDBH denotes quadratic mean diameter."
-plot_heatmap(data = heatmap_data,
-             metric = "pve_gain",
-             legend_title = "Difference in PVE relative to the photo-interpreted map\n(percentage points)",
-             legend_labels = c("−30\nLower PVE", "−20", "−10", "0\nReference", "+5", "+10\nHigher PVE"),
-             fill_limits = c(-30, 10),
-             colour_values = c(-30, -15, -5, 0, 1.5, 4, 7, 10),
-             breaks = c(-30, -20, -10, 0, 5, 10))
-```
-
-As shown in @fig-pve, the two delineations based on SPL metrics explained more of the variability of the reference forest attributes than the photo-interpreted map in nearly all cases. Gains were larger in OVF, ranging from +3.7 to +8.8 percentage points, with the largest improvements for canopy height and QMDBH. In RMF, the "SPL only" delineation provided consistent gains (+1.4 to +4.8 percentage points), while the "SPL + S2 red edge" delineation performed similarly to the photo-interpreted map (+0.1 to +1.2 percentage points), except for stem density (-5.3 percentage points). In contrast, the "S2 only" delineation systematically explained less variability than the photo-interpreted map, with losses of 14.1 to 26.4 percentage points. Spectral information alone is therefore not sufficient to partition forest structure, whereas structural information from SPL is the main driver of the gains observed.
-
-## **3.3** Internal polygon homogeneity {-#internal-polygon-homogeneity}
-Internal polygon homogeneity was assessed using the area-weighted mean within-polygon standard deviation (wSD) of the reference forest attributes. Lower values indicate greater structural homogeneity within delineated polygons.
-
-```{r}
-#| label: fig-ih
-#| echo: false
-#| message: false
-#| warning: false
-#| fig-width: 9.8
-#| fig-height: 6.45
-#| fig-cap: "Performance of automated stand delineations in improving internal polygon homogeneity relative to the photo-interpreted forest inventory map. Cell values represent the relative change in area-weighted within-polygon standard deviation (wSD), expressed as percentages relative to the photo-interpreted inventory map. Positive values indicate lower within-polygon variability than the photo-interpreted inventory map. Canopy height corresponds to the 90th percentile of normalized ULS return heights; QMDBH denotes quadratic mean diameter."
-plot_heatmap(data = heatmap_data,
-             metric = "wsd_gain",
-             legend_title = "Relative change in within-polygon wSD compared with the\nphoto-interpreted map (%)",
-             legend_labels = c("−30\nMore variable", "−20", "−10", "0\nReference", "+5", "+10\nMore homogeneous"),
-             fill_limits = c(-30, 10),
-             colour_values = c(-30, -15, -5, 0, 1.5, 4, 7, 10),
-             breaks = c(-30, -20, -10, 0, 5, 10))
-```
-
-The results for internal homogeneity (@fig-ih) closely mirror those obtained for PVE. In OVF, both delineations based on SPL metrics produced polygons that were more homogeneous than the photo-interpreted ones for all attributes, with reductions of wSD between 4.9 % and 9.1 %. In RMF, the "SPL only" delineation also improved homogeneity for all attributes (+2.6 % to +7.2 %), the largest gain being for merchantable volume, while the "SPL + S2 red edge" delineation remained close to the photo-interpreted map (-1.9 % to +1.8 %). The "S2 only" delineation produced markedly more variable polygons in both Forest Management Units (-13.5 % to -26.5 %).
-
-## **3.4** Correspondence of stand boundaries with structural transitions {-#correspondence-structural-transition}
-The spatial correspondence between mapped stand boundaries and independently detected structural transitions was evaluated using precision, recall, and F1-score. This analysis assesses the extent to which delineated boundaries coincide with changes in forest structure identified directly from the high-resolution reference layers.
-
-```{r}
-#| label: fig-smw
-#| echo: false
-#| message: false
-#| warning: false
-#| fig-width: 9.8
-#| fig-height: 6.45
-#| fig-cap: "Performance of automated stand delineations in improving correspondence of stand boundaries with structural transitions relative to the photo-interpreted forest inventory map. Cell values represent the relative change in correspondence between a stands boundary and a detected structural structure, expressed as percentages relative to the photo-interpreted inventory map. Positive values indicate higher correspondence. Canopy height corresponds to the 90th percentile of normalized ULS return heights; QMDBH denotes quadratic mean diameter."
-plot_heatmap(data = f1_data,
-             metric = "delta",
-             legend_title = "Change in boundary correspondence relative to the photo-interpreted map\n(%)",
-             legend_labels = c("−30\nPoorer correspondence", "−15", "0\nReference", "+15", "+30\nBetter correspondence"),
-             fill_limits = c(-36, 36),
-             colour_values = c(-36, -20, -8, 0, 8, 18, 27, 36),
-             breaks = c(-30, -15, 0, 15, 30))
-```
-
-The correspondence between stand boundaries and structural transitions (@fig-smw) shows the largest differences between Forest Management Units. In OVF, the delineations based on SPL metrics strongly improved the correspondence with detected transitions, particularly for canopy height (+29.5 % and +34.1 %) and QMDBH (+27.9 % and +35.9 %). The "SPL + S2 red edge" delineation performed best for three of the four attributes. In RMF, improvements were limited: the "SPL only" delineation improved correspondence for merchantable volume (+12.8 %) but was close to the photo-interpreted map for the other attributes, and the "SPL + S2 red edge" delineation showed slightly poorer correspondence for merchantable volume (-5.9 %) and stem density (-8.6 %). The "S2 only" delineation had poorer correspondence than the photo-interpreted map in both Forest Management Units, with the largest losses in OVF (-18.6 % to -30.1 %).
-
-Overall, the three criteria lead to consistent conclusions. Automated stand delineations based on SPL metrics performed as well as or better than the photo-interpreted forest inventory map, with clear gains in OVF and more modest gains in RMF. The "SPL only" model was the most consistent across Forest Management Units, while adding the Sentinel-2 red edge band improved boundary correspondence in OVF but not in RMF. Delineations based only on Sentinel-2 imagery performed systematically worse than the photo-interpreted map and are not recommended for structural stand delineation. Based on these results, the "SPL only" model was retained to produce the final automated stand delineations of both Forest Management Units.
-
-# **4** Final polygon-based eFRI products and tools {-#final-polygon}
-The final polygon-based eFRI products developed through the project are available below for both Forest Management Units. The datasets include the automated stand delineations and associated polygon-level forest attributes. An interactive application is also provided to facilitate visualization and exploration of the project outputs.
-
-[Romeo Malette Forest](https://github.com/metafor-ulaval/Ontario_eFRI/releases/download/v1.0/automated_stand_segmentation_RMF.gpkg)
-
-[Ottawa Valley Forest](https://github.com/metafor-ulaval/Ontario_eFRI/releases/download/v1.0/automated_stand_segmentation_OVF.gpkg)
+- **Report source:** the code used to produce this report and its figures is available in the [Ontario_eFRI repository](https://github.com/metafor-ulaval/Ontario_eFRI).
+- **How to cite this report:** Morin-Bernard, A., Lessard, F., Bacon, M., Tremblay, P.-Y., Tremblay, N., Roussel, J.-R. and Achim, A. 2026. *From raster data to forest stand maps: automated delineation and attribution for Ontario's eFRI.* Technical report, Forestry Futures Trust Ontario KTTD project 4B-2024. Université Laval, Québec, Canada. <https://metafor-ulaval.github.io/Ontario_eFRI/>
+- **Contact:** Alexandre Morin-Bernard, principal investigator, Université Laval ([alexandre.morin-bernard@sbf.ulaval.ca](mailto:alexandre.morin-bernard@sbf.ulaval.ca)).

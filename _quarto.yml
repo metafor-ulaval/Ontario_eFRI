@@ -10,11 +10,15 @@ website:
       - href: index.qmd
         text: "Introduction"
       - href: data_and_method.qmd
-        text: "Data and Methods"
+        text: "Data & Methods"
       - href: project_outputs.qmd
-        text: "Project Outputs"
+        text: "Project outputs"
+      - href: performance.qmd
+        text: "Delineation performance"
+      - href: recommendations.qmd
+        text: "Recommendations"
       - href: segmentation_parameters_optimisation.qmd
-        text: "Appendix A : Segmentation parameters optimisation"
+        text: "Appendix A"
 
 format:
   html:
