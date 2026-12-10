@@ -1,6 +1,6 @@
 ---
 title: "Project outputs"
-date: "2026-10-27"
+date: "2026-12-08"
 ---
 
 ```{r}
@@ -1279,7 +1279,7 @@ The application code is in the `app` folder of the [project repository](https://
 - Orfeo ToolBox 9.1 for Windows, used for the segmentation;
 - the input data of each FMU, placed next to the `app` folder: the raster layers (`metrics`), the FRI polygons, extent and mask layers (`shapefiles`) and the species imputation reference (`analysis/imputation`).
 
-Because of the size of these components, mainly the raster layers (about 9 GB for the two FMUs), they are not stored in the code repository. **[TO COMPLETE: download location of the packaged application and data.]**
+Because of the size of these components, mainly the raster layers (about 9 GB for the two FMUs), they are not stored in the code repository.
 
 ## **3.4** Code and documentation {-#documentation}
 

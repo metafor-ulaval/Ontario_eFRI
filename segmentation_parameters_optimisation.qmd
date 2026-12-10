@@ -1,6 +1,6 @@
 ---
 title: "Appendix A: Calibration of segmentation parameters"
-date: "2026-10-27"
+date: "2026-12-08"
 ---
 
 ```{r}
