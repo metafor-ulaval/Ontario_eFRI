@@ -45,9 +45,10 @@ check_inputs <- function(checks) {
 # The app folder is the folder of this file (shiny::runApp sets it as working directory)
 app_dir <- normalizePath(getwd(), winslash = "/")
 
-# The app is self-contained, everything is in its folder :
-#   data/          input data, read only : metrics/<forest>, shapefiles/<forest>, imputation (results_<forest>_*.csv)
-#   segmentation/  segmentations created by the app : <forest>/automated_<name>
+# The app is self-contained, everything is in its folder, and works on ONE forest, loaded when the app opens :
+#   data/          input data of the forest, read only : metrics (dendro, lidar, other, sentinel2), shapefiles,
+#                  imputation (results_*.csv)
+#   segmentation/  segmentations created by the app : automated_<name>
 #   softwares/     OTB
 #   logs/          one log file per launch of the app
 data_dir <- paste0(app_dir, "/data")
@@ -105,7 +106,6 @@ ui <- fluidPage(
                         div(class = "sidebar-panel",
                             # Data folder
                             verbatimTextOutput("selected_wd"),
-                            uiOutput("forest_list"),
                             # Parameters
                             uiOutput("segmentation_metrics_list"),
                             uiOutput("summary_metrics_list"),
@@ -155,13 +155,12 @@ server <- function(input, output, session) {
 
   # 🟠 Output folder of the segmentation 🟠
   segmentation_wd_reactive <- reactive({
-    paste0(segmentation_dir, "/", input$forest, "/automated_", input$name)
+    paste0(segmentation_dir, "/automated_", input$name)
   })
 
   # 🟠 Checks shared by the compute and add to map buttons 🟠
   common_checks <- function() {
     list("Data not found : metrics/ and shapefiles/ must be in the data folder of the app." = is.null(data_dir),
-         "Choose forest." = is.null(input$forest),
          "Choose output name." = !isTruthy(input$name))
   }
 
@@ -200,27 +199,16 @@ server <- function(input, output, session) {
     st_read(jsonlite::toJSON(list(type = "FeatureCollection", features = unname(drawn_features())), auto_unbox = TRUE, digits = NA), quiet = TRUE)
   })
 
-  # 🟣 Forest list 🟣
-  output$forest_list <- renderUI({
-    req(data_dir)
-    radioButtons(
-      inputId = "forest",
-      label = "Choose the forest where to peform segmentation :",
-      choices = list.files(paste0(data_dir, "/metrics")),
-      selected = character(0),
-      width = "100%",
-    )
-  })
-
   # 🟠 Reactive ctg 🟠
   ctg_reactive <- reactive({
-    req(input$forest, data_dir)
+    req(data_dir)
 
-    st_read(paste0(data_dir, "/shapefiles/", input$forest, "/ctg.shp"), quiet = TRUE)
+    st_read(paste0(data_dir, "/shapefiles/ctg.shp"), quiet = TRUE)
   })
 
-  # 🟠 Update ctg 🟠
-  observe({
+  # 🟠 Show ctg 🟠
+  # Once, when the map is rendered in the browser (its first bounds), so the polygons are not sent before the map exists
+  observeEvent(input[["map_draw_module-map_bounds"]], once = TRUE, {
     req(ctg_reactive())
 
     ctg_reactive()%>%
@@ -233,7 +221,7 @@ server <- function(input, output, session) {
     leafletProxy("map_draw_module-map") %>%
       fitBounds(bbox[["xmin"]], bbox[["ymin"]], bbox[["xmax"]], bbox[["ymax"]]) %>%
       addPolygons(data = ctg_clean,
-                  layerId = "ctg", # Replaces the ctg of the previous forest
+                  layerId = "ctg",
                   color = "white",
                   weight = 2,
                   fillOpacity = 0,
@@ -243,8 +231,8 @@ server <- function(input, output, session) {
 
   # 🟠 Read metrics informations 🟠
   metrics_infos_reactive <- reactive({
-    req(input$forest, data_dir)
-    list.files(paste0(data_dir, "/metrics/", input$forest), full.names = TRUE) %>%
+    req(data_dir)
+    list.files(paste0(data_dir, "/metrics"), full.names = TRUE) %>%
       read_metrics()
   })
 
@@ -292,10 +280,10 @@ server <- function(input, output, session) {
 
   # 🟣 Mask list 🟣
   output$masks_list <- renderUI({
-    req(input$forest, data_dir)
+    req(data_dir)
 
     possibles_masks <- c("roads.shp", "waterbodies.shp")
-    shp_lists <- list.files(paste0(data_dir, "/shapefiles/", input$forest))
+    shp_lists <- list.files(paste0(data_dir, "/shapefiles"))
     masks_available <- shp_lists[shp_lists %in% possibles_masks]
     masks_available <- sub(".shp", "", masks_available)
 
@@ -329,7 +317,7 @@ server <- function(input, output, session) {
     stop_run()
   }, {
 
-    write_log("Compute clicked | forest : ", input$forest, " | name : ", input$name,
+    write_log("Compute clicked | name : ", input$name,
               " | segmentation metrics : ", paste(input$segmentation_metrics, collapse = ", "),
               " | summary metrics : ", paste(input$summary_metrics, collapse = ", "),
               " | masks : ", paste(input$masks, collapse = ", "),
@@ -385,7 +373,6 @@ server <- function(input, output, session) {
     write_log("Memory (MB) | OTB : ", memory$ram_mb, " | GDAL cache : ", memory$gdal_cache_mb)
 
     params <- list(data_dir = data_dir,
-                   forest = input$forest,
                    segmentation_wd = segmentation_wd,
                    segmentation_metrics = input$segmentation_metrics,
                    summary_metrics = input$summary_metrics,
