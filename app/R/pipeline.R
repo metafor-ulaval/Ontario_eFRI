@@ -98,7 +98,7 @@ run_efri_pipeline <- function(p) {
   }
 
   # 🟢 Template grid and area 🟢
-  read_metrics(list.files(paste0(p$wd, "/metrics/", p$forest), full.names = TRUE)) -> metrics_infos
+  read_metrics(list.files(paste0(p$data_dir, "/metrics/", p$forest), full.names = TRUE)) -> metrics_infos
 
   metrics_infos %>%
     filter(name == "dem") %>%
@@ -121,7 +121,7 @@ run_efri_pipeline <- function(p) {
   }
 
   # 🟢 Best models for imputation 🟢
-  list.files(paste0(p$wd, "/analysis/imputation"), pattern = paste0("results_", p$forest), full.names = TRUE) %>%
+  list.files(paste0(p$data_dir, "/imputation"), pattern = paste0("results_", p$forest), full.names = TRUE) %>%
     map_dfr(function(x){
       read.csv(x) %>%
         arrange(desc(accuracy)) %>%
@@ -172,11 +172,11 @@ run_efri_pipeline <- function(p) {
   write_progress(2, n_steps, "Read catalog, masks and forest inventory polygons")
 
   # Catalog
-  read_vector_in_area(paste0(p$wd, "/shapefiles/", p$forest, "/ctg.shp"), epsg, extraction_area) -> ctg
+  read_vector_in_area(paste0(p$data_dir, "/shapefiles/", p$forest, "/ctg.shp"), epsg, extraction_area) -> ctg
 
   # Masks
   if (!is.null(p$masks)) {
-    paste0(p$wd, "/shapefiles/", p$forest, "/", p$masks, ".shp") %>%
+    paste0(p$data_dir, "/shapefiles/", p$forest, "/", p$masks, ".shp") %>%
       map(function(path){
         if (!is.null(extraction_area_vect)) {
           layer_crs <- crs(vect(path, proxy = TRUE))
@@ -193,13 +193,13 @@ run_efri_pipeline <- function(p) {
   }
 
   # Forest inventory polygons (fri)
-  read_vector_in_area(paste0(p$wd, "/shapefiles/", p$forest, "/PolygonForest.shp"), epsg, extraction_area) %>%
+  read_vector_in_area(paste0(p$data_dir, "/shapefiles/", p$forest, "/PolygonForest.shp"), epsg, extraction_area) %>%
     rowid_to_column("id") -> fri_polygons
 
   # 🟢 Read landcover, forest age and disturbances 🟢
   write_progress(3, n_steps, "Read landcover, forest age, forest fire and forest harvest")
 
-  read_raster_on_template(paste0(p$wd, "/metrics/", p$forest, "/other/landcover.tif"),
+  read_raster_on_template(paste0(p$data_dir, "/metrics/", p$forest, "/other/landcover.tif"),
                           template, extraction_area_vect, method = "near") -> landcover
 
   landcover_codes <- c(`1` = "Clear_Open_Water",
@@ -236,13 +236,13 @@ run_efri_pipeline <- function(p) {
   levels(landcover) <- data.frame(value = as.integer(names(landcover_codes)),
                                   class = unname(landcover_codes))
 
-  read_raster_on_template(paste0(p$wd, "/metrics/", p$forest, "/other/forest_age_2022.tif"),
+  read_raster_on_template(paste0(p$data_dir, "/metrics/", p$forest, "/other/forest_age_2022.tif"),
                           template, extraction_area_vect, method = "near") -> forest_age_2022
 
-  read_raster_on_template(paste0(p$wd, "/metrics/", p$forest, "/other/forest_fire_1985_2022.tif"),
+  read_raster_on_template(paste0(p$data_dir, "/metrics/", p$forest, "/other/forest_fire_1985_2022.tif"),
                           template, extraction_area_vect, method = "near") -> forest_fire_1985_2022
 
-  read_raster_on_template(paste0(p$wd, "/metrics/", p$forest, "/other/forest_harvest_1985_2022.tif"),
+  read_raster_on_template(paste0(p$data_dir, "/metrics/", p$forest, "/other/forest_harvest_1985_2022.tif"),
                           template, extraction_area_vect, method = "near") -> forest_harvest_1985_2022
 
   # 🟢 Segmentation 🟢

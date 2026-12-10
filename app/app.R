@@ -25,10 +25,9 @@ memory_budget <- function(fraction = 0.6) {
        gdal_cache_mb = floor(ram_mb / 4))
 }
 
-# 🌐 Find OTB, first in the app folder, then in the working directory 🌐
-find_otb_dir <- function(app_dir, wd) {
-  head(Filter(dir.exists, c(paste0(app_dir, "/softwares/OTB-9.1.0-Win64/bin"),
-                            paste0(wd, "/softwares/OTB-9.1.0-Win64/bin"))), 1)
+# 🌐 Find OTB in the softwares folder of the app 🌐
+find_otb_dir <- function(app_dir) {
+  head(Filter(dir.exists, paste0(app_dir, "/softwares/OTB-9.1.0-Win64/bin")), 1)
 }
 
 # 🌐 Show the message of the first failed check : TRUE when all checks pass 🌐
@@ -46,9 +45,14 @@ check_inputs <- function(checks) {
 # The app folder is the folder of this file (shiny::runApp sets it as working directory)
 app_dir <- normalizePath(getwd(), winslash = "/")
 
-# The working directory is the deliverables folder (11_deliverables, or any name), the parent of the app folder
-wd <- dirname(app_dir)
-if (!all(dir.exists(paste0(wd, c("/metrics", "/shapefiles"))))) wd <- NULL
+# The app is self-contained, everything is in its folder :
+#   data/          input data, read only : metrics/<forest>, shapefiles/<forest>, imputation (results_<forest>_*.csv)
+#   segmentation/  segmentations created by the app : <forest>/automated_<name>
+#   softwares/     OTB
+#   logs/          one log file per launch of the app
+data_dir <- paste0(app_dir, "/data")
+if (!all(dir.exists(paste0(data_dir, c("/metrics", "/shapefiles"))))) data_dir <- NULL
+segmentation_dir <- paste0(app_dir, "/segmentation")
 
 # When launched with the launcher, closing the browser stops the app
 desktop_mode <- Sys.getenv("EFRI_DESKTOP") == "1"
@@ -81,7 +85,7 @@ run_logged <- function(action_name, session, expr, on_error = NULL) {
     })
 }
 
-write_log("App started | R ", R.version$major, ".", R.version$minor, " | app folder : ", app_dir, " | working directory : ", if (is.null(wd)) "none" else wd)
+write_log("App started | R ", R.version$major, ".", R.version$minor, " | app folder : ", app_dir, " | data folder : ", if (is.null(data_dir)) "none" else data_dir)
 
 
 
@@ -99,7 +103,7 @@ ui <- fluidPage(
         open = "Create new segmentation",
         bsCollapsePanel("Create new segmentation",
                         div(class = "sidebar-panel",
-                            # Working directory
+                            # Data folder
                             verbatimTextOutput("selected_wd"),
                             uiOutput("forest_list"),
                             # Parameters
@@ -144,19 +148,19 @@ server <- function(input, output, session) {
   # 🟠 = Reactive components
   # 🟣 = Action button components
 
-  # 🟠 Working directory displayed in text 🟠
+  # 🟠 Data folder displayed in text 🟠
   output$selected_wd <- renderText({
-    if (is.null(wd)) paste0("Data not found : metrics/ and shapefiles/ must be in ", dirname(app_dir)) else wd
+    if (is.null(data_dir)) paste0("Data not found : metrics/ and shapefiles/ must be in ", app_dir, "/data") else data_dir
   })
 
   # 🟠 Output folder of the segmentation 🟠
   segmentation_wd_reactive <- reactive({
-    paste0(wd, "/segmentation/", input$forest, "/automated_", input$name)
+    paste0(segmentation_dir, "/", input$forest, "/automated_", input$name)
   })
 
   # 🟠 Checks shared by the compute and add to map buttons 🟠
   common_checks <- function() {
-    list("Data not found : metrics/ and shapefiles/ must be in the folder that contains the app folder." = is.null(wd),
+    list("Data not found : metrics/ and shapefiles/ must be in the data folder of the app." = is.null(data_dir),
          "Choose forest." = is.null(input$forest),
          "Choose output name." = !isTruthy(input$name))
   }
@@ -198,11 +202,11 @@ server <- function(input, output, session) {
 
   # 🟣 Forest list 🟣
   output$forest_list <- renderUI({
-    req(wd)
+    req(data_dir)
     radioButtons(
       inputId = "forest",
       label = "Choose the forest where to peform segmentation :",
-      choices = list.files(paste0(wd, "/metrics")),
+      choices = list.files(paste0(data_dir, "/metrics")),
       selected = character(0),
       width = "100%",
     )
@@ -210,9 +214,9 @@ server <- function(input, output, session) {
 
   # 🟠 Reactive ctg 🟠
   ctg_reactive <- reactive({
-    req(input$forest, wd)
+    req(input$forest, data_dir)
 
-    st_read(paste0(wd, "/shapefiles/", input$forest, "/ctg.shp"), quiet = TRUE)
+    st_read(paste0(data_dir, "/shapefiles/", input$forest, "/ctg.shp"), quiet = TRUE)
   })
 
   # 🟠 Update ctg 🟠
@@ -239,8 +243,8 @@ server <- function(input, output, session) {
 
   # 🟠 Read metrics informations 🟠
   metrics_infos_reactive <- reactive({
-    req(input$forest, wd)
-    list.files(paste0(wd, "/metrics/", input$forest), full.names = TRUE) %>%
+    req(input$forest, data_dir)
+    list.files(paste0(data_dir, "/metrics/", input$forest), full.names = TRUE) %>%
       read_metrics()
   })
 
@@ -288,10 +292,10 @@ server <- function(input, output, session) {
 
   # 🟣 Mask list 🟣
   output$masks_list <- renderUI({
-    req(input$forest, wd)
+    req(input$forest, data_dir)
 
     possibles_masks <- c("roads.shp", "waterbodies.shp")
-    shp_lists <- list.files(paste0(wd, "/shapefiles/", input$forest))
+    shp_lists <- list.files(paste0(data_dir, "/shapefiles/", input$forest))
     masks_available <- shp_lists[shp_lists %in% possibles_masks]
     masks_available <- sub(".shp", "", masks_available)
 
@@ -333,7 +337,7 @@ server <- function(input, output, session) {
               " | subset area drawn : ", !is.null(drawn_area_reactive()))
 
     segmentation_wd <- segmentation_wd_reactive()
-    otb_dir <- find_otb_dir(app_dir, wd)
+    otb_dir <- find_otb_dir(app_dir)
 
     # 🟢 Conditions 🟢
     if (!check_inputs(c(common_checks(), list(
@@ -343,7 +347,7 @@ server <- function(input, output, session) {
       "Threshold must be greater than 0 and lower or equal to 100." = !isTruthy(input$grm_thresh) || input$grm_thresh <= 0 || input$grm_thresh > 100,
       "Weight of spectral homogeneity must be greater than 0 and lower or equal to 1." = !isTruthy(input$grm_spec) || input$grm_spec <= 0 || input$grm_spec > 1,
       "Weight of spatial homogeneity must be greater than 0 and lower or equal to 1." = !isTruthy(input$grm_spat) || input$grm_spat <= 0 || input$grm_spat > 1,
-      "Orfeo ToolBox (OTB-9.1.0-Win64) was not found in the softwares folder." = length(otb_dir) == 0)))) return()
+      "Orfeo ToolBox (OTB-9.1.0-Win64) was not found in the softwares folder of the app." = length(otb_dir) == 0)))) return()
 
     # 🟢 Get epsg from dem 🟢
     metrics_infos_reactive() %>%
@@ -380,7 +384,7 @@ server <- function(input, output, session) {
     memory <- memory_budget()
     write_log("Memory (MB) | OTB : ", memory$ram_mb, " | GDAL cache : ", memory$gdal_cache_mb)
 
-    params <- list(wd = wd,
+    params <- list(data_dir = data_dir,
                    forest = input$forest,
                    segmentation_wd = segmentation_wd,
                    segmentation_metrics = input$segmentation_metrics,
